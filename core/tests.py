@@ -156,8 +156,8 @@ class CoachingPaymentLinkMapTests(TestCase):
         ("advanced_month_1", "SAR"): "https://app.fawaterk.com/pg/hany-e",
         ("advanced_month_3", "SAR"): "https://app.fawaterk.com/pg/astroyd",
         ("month_1", "SAR"): "https://app.fawaterk.com/paymentRequest/show/40529",
-        ("month_2", "SAR"): "https://app.fawaterk.com/pg/body-upgrade",
-        ("month_3", "SAR"): "https://app.fawaterk.com/pg/body-upgrade",
+        ("month_2", "SAR"): "https://app.fawaterk.com/paymentRequest/show/40530",
+        ("month_3", "SAR"): "https://app.fawaterk.com/paymentRequest/show/40531",
     }
 
     def test_exact_links(self):
@@ -192,7 +192,9 @@ class CoachingPaymentLinkMapTests(TestCase):
             payment_links.whatsapp_link(), f"https://wa.me/{settings.STORE_WHATSAPP_NUMBER}"
         )
 
-    def test_outdated_payment_request_link_is_gone(self):
+    def test_sar_coaching_links_are_distinct(self):
         from . import payment_links
 
-        self.assertNotIn("40531", str(payment_links.COACHING_LINKS))
+        sar = [v["SAR"] for v in payment_links.COACHING_LINKS.values()]
+        self.assertEqual(len(sar), len(set(sar)))
+        self.assertTrue(all(sar))

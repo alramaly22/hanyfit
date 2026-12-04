@@ -29,20 +29,20 @@ from django.conf import settings
 # accounts/international_links.py:COACHING_SAR_LINKS.
 # ---------------------------------------------------------------------------
 COACHING_LINKS = {
-    "month_1": {  # 1 Month -- 599 EGP / 199 SAR
+    "month_1": {  # 1 Month -- 599 EGP / 299 SAR
         "EGP": "https://app.fawaterk.com/pg/ashtrak-shhr1",
-        # Body Transformation, 1 month (SAR).
+        # 1 month (SAR 299).
         "SAR": "https://app.fawaterk.com/paymentRequest/show/40529",
     },
-    "month_2": {  # 2 Months -- 1,099 EGP / 299 SAR
+    "month_2": {  # 2 Months -- 1,099 EGP / 549 SAR
         "EGP": "https://app.fawaterk.com/pg/ashtrk-shhryn-2",
-        # Body Transformation, 2 months (SAR).
-        "SAR": "https://app.fawaterk.com/pg/body-upgrade",
+        # 2 months (SAR 549).
+        "SAR": "https://app.fawaterk.com/paymentRequest/show/40530",
     },
-    "month_3": {  # 3 Months -- 1,499 EGP / 399 SAR  ("تدريب 3 شهور")
+    "month_3": {  # 3 Months -- 1,499 EGP / 799 SAR  ("تدريب 3 شهور")
         "EGP": "https://app.fawaterk.com/pg/shhr1",
-        # Body Transformation, 3 months (SAR).
-        "SAR": "https://app.fawaterk.com/pg/body-upgrade",
+        # 3 months (SAR 799).
+        "SAR": "https://app.fawaterk.com/paymentRequest/show/40531",
     },
     # ADVANCED / steroid package ("استرويد") -- priced and linked per currency
     # exactly like the three packages above (shown on the 4th pricing card).

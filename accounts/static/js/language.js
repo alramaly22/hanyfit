@@ -74,9 +74,9 @@ let lang = {
         pricingpackage3: "3 أشهر / 1,499 جنيه 🔥 الأفضل قيمة",
 
         // 🟢 PRICING (خارج مصر -- بالريال السعودي)
-        pricingpackage1_intl: "شهر واحد / 199 ريال",
-        pricingpackage2_intl: "شهران / 299 ريال ⭐",
-        pricingpackage3_intl: "3 أشهر / 399 ريال 🔥 الأفضل قيمة",
+        pricingpackage1_intl: "شهر واحد / 299 ريال",
+        pricingpackage2_intl: "شهران / 549 ريال ⭐",
+        pricingpackage3_intl: "3 أشهر / 799 ريال 🔥 الأفضل قيمة",
 
         // 🟢 CALCULATOR PRICE (Protein / Calories tools, index page)
         calcPriceEGP: "199 جنيه",
@@ -676,9 +676,9 @@ let lang = {
         pricingpackage3: "3 Months / 1,499 EGP 🔥 Best Value",
 
         // 🟢 PRICING (outside Egypt -- Saudi Riyal)
-        pricingpackage1_intl: "1 Month / 199 SAR",
-        pricingpackage2_intl: "2 Months / 299 SAR ⭐",
-        pricingpackage3_intl: "3 Months / 399 SAR 🔥 Best Value",
+        pricingpackage1_intl: "1 Month / 299 SAR",
+        pricingpackage2_intl: "2 Months / 549 SAR ⭐",
+        pricingpackage3_intl: "3 Months / 799 SAR 🔥 Best Value",
 
         // 🟢 CALCULATOR PRICE (Protein / Calories tools, index page)
         calcPriceEGP: "199 EGP",

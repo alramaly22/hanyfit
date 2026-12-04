@@ -16,14 +16,14 @@ class CoachingPricingPageTests(TestCase):
         self.assertContains(response, 'data-currency="EGP"')
         self.assertContains(response, 'data-price="599"')
         self.assertContains(response, "https://app.fawaterk.com/pg/ashtrak-shhr1")
-        self.assertNotContains(response, 'data-price="199"')
+        self.assertNotContains(response, 'data-price="299"')
 
     def test_saudi_visitor_sees_sar_by_default(self):
         response = self.client.get(
             reverse("pricing"), HTTP_X_VERCEL_IP_COUNTRY="SA"
         )
         self.assertContains(response, 'data-currency="SAR"')
-        self.assertContains(response, 'data-price="199"')
+        self.assertContains(response, 'data-price="299"')
         self.assertNotContains(response, 'data-price="599"')
 
     def test_there_is_no_currency_switcher_any_more(self):
@@ -78,7 +78,7 @@ class CoachingPricingPageTests(TestCase):
         response = self.client.get(
             reverse("pricing"), HTTP_X_VERCEL_IP_COUNTRY="SA"
         )
-        for price in ("199", "299", "399"):
+        for price in ("299", "549", "799"):
             self.assertContains(response, f'data-price="{price}"')
 
 
@@ -103,7 +103,9 @@ class CoachingPaymentButtonTests(TestCase):
     def test_sar_regular_packages_use_the_body_transformation_links(self):
         response = self.client.get(reverse("pricing"), HTTP_X_VERCEL_IP_COUNTRY="SA")
         self.assertContains(response, 'href="https://app.fawaterk.com/paymentRequest/show/40529"')
-        self.assertContains(response, 'href="https://app.fawaterk.com/pg/body-upgrade"', count=2)
+        self.assertContains(response, 'href="https://app.fawaterk.com/paymentRequest/show/40530"')
+        self.assertContains(response, 'href="https://app.fawaterk.com/paymentRequest/show/40531"')
+        self.assertNotContains(response, "body-upgrade")
         for url in (
             "https://app.fawaterk.com/pg/ashtrak-shhr1",
             "https://app.fawaterk.com/pg/ashtrk-shhryn-2",
