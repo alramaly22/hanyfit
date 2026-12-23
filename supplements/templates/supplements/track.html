@@ -1,0 +1,19 @@
+{% extends "supplements/base_supp.html" %}
+{% block title %}Track your order{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+{% block supp_content %}
+<div class="sp-container sp-page">
+    <nav class="sp-crumbs"><a href="{% url 'index' %}">Home</a><span>/</span><a href="{% url 'supplements:home' %}">Supplements</a><span>/</span><b data-lang="sptrack">Track order</b></nav>
+    <div class="sp-track">
+        <h1 class="sp-title" data-lang="sptrack">Track order</h1>
+        <p class="sp-lead" data-lang="sptrack2">Enter your order number and the phone number you used at checkout.</p>
+        {% if error %}<p class="sp-inline-error" role="alert">{{ error }}</p>{% endif %}
+        <form method="post" class="sp-track__form">
+            {% csrf_token %}
+            <label><span data-lang="sptrack3">Order number</span><input name="order_number" required autocomplete="off" placeholder="HA-240101-ABC123"></label>
+            <label><span data-lang="sptrack4">Phone</span><input name="phone" required inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
+            <button type="submit" class="sp-btn sp-btn--block" data-lang="sptrack5">Find my order</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+<div class="dz-field {% if field.errors %}has-error{% endif %} {% if field.field.widget.input_type == 'checkbox' %}dz-check-field{% endif %} {% if field.field.widget.input_type == 'textarea' or field.name in 'image front_image back_image image_2 logo cover_image' or field.field.widget.allow_multiple_selected %}dz-field--wide{% endif %}">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    <div>
+        {{ field }}
+        {% if field.help_text %}<span class="dz-hint">{{ field.help_text }}</span>{% endif %}
+        {% if field.errors %}<ul class="dz-error">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+</div>

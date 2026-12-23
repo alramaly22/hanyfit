@@ -1,0 +1,11 @@
+{% load store_extras %}
+<div class="sp-quick">
+    <div class="sp-quick__media"><img src="{{ product.image_url }}" alt="{{ product.name }}" decoding="async"></div>
+    <div class="sp-quick__info">
+        {% if product.brand %}<span class="sp-card__brand">{{ product.brand.name }}</span>{% endif %}
+        <h2 class="sp-pdp__title">{{ product.name }}</h2>
+        {% if product.short_description %}<p class="sp-lead">{{ product.short_description }}</p>{% endif %}
+        {% include "supplements/_picker.html" %}
+        <a class="sp-link" href="{{ product.get_absolute_url }}" data-lang="spdetails">View full details</a>
+    </div>
+</div>

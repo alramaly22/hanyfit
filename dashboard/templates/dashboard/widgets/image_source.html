@@ -1,0 +1,17 @@
+<div class="dz-image" data-image-field>
+    <div class="dz-image__preview">
+        <img src="{{ widget.preview|default:'' }}" alt="" {% if not widget.preview %}hidden{% endif %} data-image-preview>
+        <span class="dz-image__empty" {% if widget.preview %}hidden{% endif %} data-image-empty><i class="ri-image-add-line" aria-hidden="true"></i></span>
+    </div>
+    <div class="dz-image__controls">
+        <input type="{{ widget.type }}" name="{{ widget.name }}" {% if widget.value != None %}value="{{ widget.value|stringformat:'s' }}"{% endif %}{% include "django/forms/widgets/attrs.html" %} data-image-url>
+        <div class="dz-image__row">
+            <label class="dz-btn dz-btn--ghost dz-btn--sm">
+                <i class="ri-upload-2-line" aria-hidden="true"></i> <span>Upload picture</span>
+                <input type="file" name="{{ widget.upload_name }}" accept="image/jpeg,image/png,image/webp,image/gif" hidden data-image-file>
+            </label>
+            <button type="button" class="dz-btn dz-btn--ghost dz-btn--sm" data-image-clear><i class="ri-delete-bin-line" aria-hidden="true"></i> Remove</button>
+            <span class="dz-image__status" data-image-status></span>
+        </div>
+    </div>
+</div>

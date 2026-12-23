@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" role="img" aria-label="Whey protein">
+<defs>
+<linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="#7a2e00"/><stop offset=".45" stop-color="#d66a1f"/><stop offset="1" stop-color="#7a2e00"/></linearGradient>
+<linearGradient id="l" x1="0" x2="1"><stop offset="0" stop-color="#0c0c0c"/><stop offset=".5" stop-color="#262626"/><stop offset="1" stop-color="#0c0c0c"/></linearGradient>
+<radialGradient id="g" cx=".5" cy=".9" r=".6"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="180.0" cy="386" rx="130" ry="16" fill="url(#g)"/>
+<rect x="62" y="64" width="236" height="62" rx="14" fill="url(#l)"/>
+<rect x="56" y="48" width="248" height="30" rx="12" fill="#161616" stroke="#3a3a3a"/>
+<path d="M62 110h236v226q0 36-40 36H102q-40 0-40-36z" fill="url(#b)"/>
+<rect x="84" y="150" width="192" height="150" rx="14" fill="#0d0d0d" opacity=".9"/>
+<text x="180.0" y="206" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="30" font-weight="900" fill="#ff9b52">WHEY</text>
+<text x="180.0" y="238" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" letter-spacing="3" fill="#f5d2b8">PROTEIN</text>
+<rect x="124" y="256" width="112" height="3" rx="2" fill="#d66a1f"/>
+<text x="180.0" y="284" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#b6a79d">SAMPLE IMAGE</text>
+</svg>

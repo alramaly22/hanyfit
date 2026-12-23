@@ -1,0 +1,310 @@
+/* =====================================================================
+   SITE HEADER  --  one header for every page (partials/site_header.html)
+   Loaded AFTER master.css / style.css / store.css so it wins on equal
+   specificity; every rule is scoped under .header on purpose.
+   Light variant (white supplements store): add .header--light.
+   ===================================================================== */
+
+:root { --header-height: 4rem; }
+@media (min-width: 1180px) { :root { --header-height: 4.5rem; } }
+
+.header {
+    --h-bg: rgba(8, 8, 8, .96);
+    --h-line: rgba(214, 106, 31, .28);
+    --h-text: #e6dcd4;
+    --h-text-hover: #ffffff;
+    --h-chip: rgba(255, 255, 255, .06);
+    --h-chip-line: rgba(255, 255, 255, .14);
+    --h-accent: var(--first-color, #d66a1f);
+    --h-pill: linear-gradient(90deg, #ff9b52 0%, #d66a1f 55%, #a94408 100%);
+    --h-pill-text: #1a0d04;
+    --h-panel: rgba(6, 6, 6, .98);
+    direction: ltr;               /* keep the bar identical in Arabic and English */
+    position: fixed;
+    inset: 0 0 auto 0;
+    width: 100%;
+    border-radius: 0;
+    border-bottom: 1px solid var(--h-line);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .25);
+    z-index: var(--z-fixed, 100);
+    transition: box-shadow .3s, background-color .3s;
+}
+/* The blur lives on a pseudo-element: backdrop-filter on the header itself would make it
+   the containing block of the position:fixed mobile menu and squash the menu into the bar. */
+.header::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: var(--h-bg);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+}
+.header--light {
+    --h-bg: rgba(255, 255, 255, .97);
+    --h-line: rgba(0, 0, 0, .10);
+    --h-text: #0a0a0a;
+    --h-text-hover: #52525b;
+    --h-chip: #f4f4f5;
+    --h-chip-line: rgba(0, 0, 0, .14);
+    --h-accent: #52525b;
+    --h-pill: #52525b;
+    --h-pill-text: #ffffff;
+    --h-panel: rgba(255, 255, 255, .99);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .06);
+}
+.header.blur-header::after { display: none; }   /* old scroll overlay not needed any more */
+
+/* ---------------- bar layout ---------------- */
+.header .nav {
+    height: var(--header-height);
+    width: min(100% - 2rem, 1320px);
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+/* ---------------- logo ---------------- */
+.header .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    flex: 0 0 auto;
+    min-width: 0;
+    color: var(--h-text);
+}
+.header .logo img {
+    display: block;               /* master.css hid it under 576px; the wordmark sits beside it instead */
+    height: 2.6rem;
+    width: auto;
+    max-width: 3.4rem;
+    object-fit: contain;
+}
+.header--light .logo img {
+    /* the logo artwork is made for dark backgrounds: give it a dark tile on white */
+    background: #0a0a0a;
+    border-radius: .7rem;
+    padding: .25rem;
+    box-sizing: content-box;
+    height: 2.2rem;
+}
+.header .logo__wordmark {
+    display: inline-block;
+    font-family: var(--body-font, "Montserrat", sans-serif);
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    line-height: 1;
+    white-space: nowrap;
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: var(--h-text);
+}
+.header .logo__wordmark b { font-weight: 800; color: var(--h-accent); -webkit-text-fill-color: var(--h-accent); }
+@media (max-width: 359px) { .header .logo__wordmark { font-size: 1rem; } .header .logo img { height: 2.2rem; } }
+
+/* ---------------- right-hand controls ---------------- */
+.header .nav__buttons {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex: 0 0 auto;
+}
+.header .shop-bag-button,
+.header .nav__toggle,
+.header .hdr-country,
+.header .hdr-lang {
+    height: 42px;
+    border-radius: 999px;
+    background: var(--h-chip);
+    border: 1px solid var(--h-chip-line);
+    color: var(--h-text);
+    transition: background-color .2s, border-color .2s, color .2s;
+}
+.header .shop-bag-button,
+.header .nav__toggle {
+    width: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-size: 1.3rem;
+    cursor: pointer;
+}
+.header .shop-bag-button:hover, .header .nav__toggle:hover,
+.header .hdr-country:hover, .header .hdr-lang:hover,
+.header .shop-bag-button:focus-visible, .header .nav__toggle:focus-visible,
+.header .hdr-country:focus-within, .header .hdr-lang:focus-within {
+    border-color: var(--h-accent);
+    color: var(--h-text-hover);
+    outline: none;
+}
+.header .shop-bag-count { background: var(--h-accent); color: #fff; top: -5px; right: -5px; border: 2px solid var(--h-bg); box-sizing: content-box; }
+.header--light .shop-bag-count { border-color: #fff; }
+
+/* country: a compact flag+currency chip; the real <select> sits invisibly on top of it */
+.header .hdr-country { position: relative; display: inline-flex; align-items: center; margin: 0; padding: 0 .9rem; }
+.header .hdr-country__label { font-size: .78rem; font-weight: 700; letter-spacing: .04em; white-space: nowrap; pointer-events: none; }
+.header .hdr-country select {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0; cursor: pointer; border: 0; font-size: 16px;   /* 16px stops iOS zoom-on-focus */
+}
+
+/* language */
+.header .hdr-lang { position: relative; display: inline-flex; align-items: center; }
+.header #language-selector {
+    appearance: none; -webkit-appearance: none; -moz-appearance: none;
+    height: 100%; padding: 0 .95rem; border: 0; border-radius: 999px;
+    background: transparent; color: inherit;
+    font: 700 .78rem/1 var(--body-font, "Montserrat", sans-serif); letter-spacing: .06em;
+    cursor: pointer; outline: none; text-align: center;
+}
+.header #language-selector option { color: #000; background: #fff; }
+
+/* ---------------- links ---------------- */
+.header .nav__list { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+.header .nav__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    color: var(--h-text);
+    font-family: var(--body-font, "Montserrat", sans-serif);
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: none;
+    white-space: nowrap;
+    transition: color .2s;
+}
+.header .nav__link:hover, .header .nav__link:focus-visible { color: var(--h-text-hover); }
+.header .nav__link:not(.nav__link--meals):not(.nav__link--books)::after {
+    content: ""; position: absolute; inset-inline: 0; bottom: -.35rem; height: 2px; border-radius: 2px;
+    background: var(--h-accent); transform: scaleX(0); transition: transform .25s;
+}
+.header .nav__link:not(.nav__link--meals):not(.nav__link--books):hover::after,
+.header .nav__link.is-current::after { transform: scaleX(1); }
+.header .nav__link.is-current { color: var(--h-text-hover); }
+
+/* the three feature links share one pill (same size, same radius) */
+.header .nav__link--meals, .header .nav__link--books {
+    padding: .55rem 1rem;
+    border-radius: 999px;
+    background: var(--h-pill);
+    color: var(--h-pill-text);
+    border: 0;
+    box-shadow: none;
+    letter-spacing: .05em;
+    filter: none;
+    transform: none;
+    overflow: hidden;
+}
+.header .nav__link--meals::before, .header .nav__link--books::before { display: none; }
+.header .nav__link--meals:hover, .header .nav__link--books:hover {
+    color: var(--h-pill-text);
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+}
+.header--light .nav__link--meals:hover, .header--light .nav__link--books:hover { background: #0a0a0a; color: #fff; filter: none; }
+.header .nav__link i { font-size: 1rem; }
+
+.header .nav__social { display: flex; align-items: center; gap: 1rem; margin: 0; }
+.header .nav__social-link { color: var(--h-text); font-size: 1.4rem; transition: color .2s; }
+.header .nav__social-link:hover { color: var(--h-text-hover); }
+
+/* ---------------- desktop ---------------- */
+@media (min-width: 1180px) {
+    .header .nav__menu { display: flex; align-items: center; gap: 1.75rem; position: static; padding: 0; background: none; border: 0; width: auto; transition: none; }
+    .header .nav__list { gap: 1.5rem; }
+    .header .nav__close, .header .nav__toggle { display: none; }
+    .header .nav__social { display: none; }
+}
+@media (min-width: 1380px) { .header .nav__list { gap: 1.9rem; } .header .nav__link { font-size: .84rem; } }
+
+/* ---------------- tablet + phone: full-screen menu ---------------- */
+@media (max-width: 1179px) {
+    .header .nav__menu {
+        position: fixed;
+        inset: 0;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+        width: 100%;
+        padding: 5rem 1.5rem 2.5rem;
+        background: var(--h-panel);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        border: 0;
+        overflow-y: auto;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-12px);
+        transition: opacity .28s ease, transform .28s ease, visibility 0s .28s;
+    }
+    .header .nav__menu.show-menu {
+        top: 0;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        transition: opacity .28s ease, transform .28s ease, visibility 0s;
+    }
+    .header .nav__close {
+        position: absolute; top: .9rem; inset-inline-end: 1rem; right: 1rem; left: auto;
+        width: 44px; height: 44px; display: grid; place-items: center;
+        font-size: 1.6rem; border-radius: 50%; cursor: pointer;
+        background: var(--h-chip); border: 1px solid var(--h-chip-line); color: var(--h-text);
+    }
+    .header .nav__list { flex-direction: column; gap: 1.35rem; text-align: center; }
+    .header .nav__link { font-size: 1.05rem; letter-spacing: .1em; }
+    .header .nav__item--meals, .header .nav__item--supplements, .header .nav__item--books { display: flex; justify-content: center; }
+    .header .nav__link--meals, .header .nav__link--books { width: fit-content; padding: .7rem 1.5rem; font-size: 1rem; }
+    .header .nav__social { margin: 0; }
+}
+body.menu-open { overflow: hidden; }
+
+@media (max-width: 479px) {
+    .header .nav { gap: .4rem; }
+    .header .nav__buttons { gap: .35rem; }
+    .header .shop-bag-button, .header .nav__toggle { width: 38px; height: 38px; font-size: 1.15rem; }
+    .header .hdr-country, .header .hdr-lang { height: 38px; }
+    .header .hdr-country { padding: 0 .65rem; }
+    .header .hdr-country__label { font-size: .7rem; }
+    .header #language-selector { padding: 0 .7rem; font-size: .7rem; }
+}
+@media (max-width: 379px) {
+    .header .nav { width: min(100% - 1rem, 1320px); }
+    .header .logo img { max-width: 2.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .header, .header * { transition-duration: .01ms !important; }
+}
+
+/* very small phones: keep every control inside the bar */
+@media (max-width: 419px) {
+    .header .logo__wordmark { font-size: 1.05rem; letter-spacing: .04em; }
+    .header .hdr-country__label { font-size: 0; }                 /* flag only... */
+    .header .hdr-country__label::first-letter { font-size: 1.1rem; }
+    .header .hdr-country { padding: 0 .55rem; min-width: 38px; justify-content: center; }
+}
+@media (max-width: 359px) {
+    .header .nav__buttons { gap: .25rem; }
+    .header .logo img + .logo__wordmark { display: none; }       /* logo image alone; wordmark stays if the image is missing */
+}
+
+/* ---- home hero layering ----
+   The still hero image (.home__img) comes AFTER the video in the markup, so it was
+   painted on top of it and the video never showed on desktop. Put the still image
+   at the back and the video above it; the still image is also the video's poster. */
+.home .home__img { z-index: 0; }
+.home .home__video--desktop { z-index: 1; }
+
+/* some calculator pages ship global select/button/label rules (cancel.css): neutralise them here */
+.header select, .header button, .header label { margin: 0; max-width: none; box-shadow: none; text-shadow: none; }
+.header #language-selector { width: auto; background-image: none; border: 0; padding-block: 0; padding-inline: .95rem; text-align-last: center; }
+.header .hdr-country select { width: 100%; padding: 0; }
+.header .hdr-lang, .header .hdr-country { margin: 0; }
+.header .nav__toggle, .header .nav__close { box-sizing: border-box; }

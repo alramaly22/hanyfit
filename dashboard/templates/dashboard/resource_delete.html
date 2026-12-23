@@ -1,0 +1,16 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="dash-panel" style="max-width:560px;margin-inline:auto">
+    <div class="dash-empty">
+        <i class="ri-delete-bin-6-line" aria-hidden="true" style="color:var(--dash-danger)"></i>
+        <h3>Delete “{{ label }}”?</h3>
+        <p>This removes the {{ resource.singular }} for good. Existing orders keep their own copy of the details.</p>
+        {% if has_hide %}<p>Not sure? <b>Hide</b> it instead and bring it back any time.</p>{% endif %}
+        <form method="post" style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center">
+            {% csrf_token %}
+            <button class="dz-btn dz-btn--danger" type="submit"><i class="ri-delete-bin-line" aria-hidden="true"></i> Yes, delete</button>
+            <a class="dz-btn" href="{{ resource.edit_url }}{% if False %}{% endif %}" onclick="history.back();return false;">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

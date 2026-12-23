@@ -1,0 +1,272 @@
+{% extends "store/base_store.html" %}
+{% load static store_extras %}
+
+{% block title %}{% if active_category %}{{ active_category.full_name }} · Gym wear{% else %}Gym wear{% endif %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/apparel.css' %}">{% endblock %}
+{% block robots %}{% if is_filtered %}noindex, follow{% else %}index, follow{% endif %}{% endblock %}
+
+{% block meta_description %}{% if active_category.description %}{{ active_category.description }} {% endif %}Premium gym wear by Coach Hany Masoud. Heavyweight cotton, cut for training. Cash on delivery or secure card payment, delivered across Egypt.{% endblock %}
+
+{% block content %}
+
+{% if active_category %}
+<section class="shop-section ap-banner" {% if active_category.cover_image_url %}style="--ap-cover:url('{{ active_category.cover_image_url }}')"{% endif %}>
+    <div class="shop-container">
+        <nav class="ap-crumbs" aria-label="Breadcrumb">
+            <a href="{% url 'store' %}">Gym wear</a>
+            {% if active_category.parent %}<span>/</span><a href="{{ active_category.parent.get_absolute_url }}">{{ active_category.parent.name }}</a>{% endif %}
+            <span>/</span><b>{{ active_category.name }}</b>
+        </nav>
+        <h1 class="shop-title ap-banner__title">{{ active_category.name }}</h1>
+        {% if active_category.description %}<p class="shop-subtitle">{{ active_category.description }}</p>{% endif %}
+    </div>
+</section>
+{% else %}
+<section class="shop-section shop-hero ap-hero">
+    <div class="shop-container">
+
+        <p class="shop-eyebrow" data-lang="shopeyebrow">HanyFit Sportswear</p>
+
+        <h1 class="shop-title" data-lang="shoptitle">Built for the work,<br>not the mirror.</h1>
+
+        <p class="shop-subtitle" data-lang="shopsub">
+            Heavyweight fabric, a cut that holds its shape through a full session,
+            and nothing on it that gets in your way. The same standard as the coaching.
+        </p>
+
+        <div class="shop-hero__meta">
+            <div>
+                <i class="ri-truck-line" aria-hidden="true"></i>
+                <span>Delivery across {{ store_country_label }}</span>
+            </div>
+            <div>
+                <i class="ri-hand-coin-line" aria-hidden="true"></i>
+                <span data-lang="shopcod">Cash on delivery</span>
+            </div>
+            <div>
+                <i class="ri-shield-check-line" aria-hidden="true"></i>
+                <span data-lang="shopsecure">Secure card payment</span>
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endif %}
+
+{% if tabs %}
+<section class="ap-nav">
+    <div class="shop-container">
+        <div class="ap-tabs" role="tablist" aria-label="Categories">
+            <a href="{% url 'store' %}" class="ap-tab {% if not active_category %}is-on{% endif %}"><span data-lang="apall">All</span></a>
+            {% for t in tabs %}
+            <a href="{{ t.get_absolute_url }}" class="ap-tab {% if active_top and active_top.pk == t.pk %}is-on{% endif %}">{{ t.name }}{% if t.n %} <small>{{ t.n }}</small>{% endif %}</a>
+            {% endfor %}
+        </div>
+        {% if chips %}
+        <div class="ap-chips" aria-label="Sub-categories">
+            <a href="{{ active_top.get_absolute_url }}" class="ap-chip {% if active_category.pk == active_top.pk %}is-on{% endif %}"><span data-lang="apall">All</span> {{ active_top.name }}</a>
+            {% for c in chips %}<a href="{{ c.get_absolute_url }}" class="ap-chip {% if active_category.pk == c.pk %}is-on{% endif %}">{{ c.name }}</a>{% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+
+{% if not active_category and not is_filtered and tabs %}
+<section class="shop-section ap-tiles-wrap">
+    <div class="shop-container">
+        <div class="ap-tiles">
+            {% for t in tabs %}
+            <a class="ap-tile" href="{{ t.get_absolute_url }}" {% if t.cover_image_url %}style="--ap-cover:url('{{ t.cover_image_url }}')"{% endif %}>
+                <span class="ap-tile__icon"><i class="{{ t.icon }}" aria-hidden="true"></i></span>
+                <span class="ap-tile__name">{{ t.name }}</span>
+                {% if t.description %}<span class="ap-tile__desc">{{ t.description }}</span>{% endif %}
+                <span class="ap-tile__cta">Shop {{ t.name }} <i class="ri-arrow-right-line" aria-hidden="true"></i></span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="shop-section" id="products">
+    <div class="shop-container">
+
+        <form class="ap-toolbar" method="get" action="{% if active_category %}{{ active_category.get_absolute_url }}{% else %}{% url 'store' %}{% endif %}">
+            <div class="ap-search"><i class="ri-search-line" aria-hidden="true"></i><input type="search" name="q" value="{{ q }}" placeholder="Search gym wear" aria-label="Search gym wear"></div>
+            <label class="ap-select"><span class="ap-sr">Size</span>
+                <select name="size" onchange="this.form.submit()"><option value="">All sizes</option>{% for value, label in sizes %}<option value="{{ value }}" {% if value == size %}selected{% endif %}>Size {{ label }}</option>{% endfor %}</select>
+            </label>
+            <label class="ap-select"><span class="ap-sr">Sort</span>
+                <select name="sort" onchange="this.form.submit()">{% for value, label in sorts %}<option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            </label>
+            {% if is_filtered %}<a class="ap-clear" href="{% if active_category %}{{ active_category.get_absolute_url }}{% else %}{% url 'store' %}{% endif %}">Clear</a>{% endif %}
+            <span class="ap-count">{{ products|length }} item{{ products|length|pluralize }}</span>
+        </form>
+
+        {% if products %}
+
+        <h2 class="shop-h2" data-lang="shopcollection">{% if active_category %}{{ active_category.name }}{% else %}The collection{% endif %}</h2>
+
+        <div class="shop-grid">
+
+            {% for product in products %}
+            {% with variants=product.available_variants %}
+            <article class="shop-card">
+
+                <a href="{{ product.get_absolute_url }}" class="shop-card__media"
+                   aria-label="{{ product.name }}">
+
+                    <div class="shop-card__flags">
+                        {% if product.is_on_sale %}
+                        <span class="shop-badge shop-badge--sale">
+                            {{ product.discount_percent }}% off
+                        </span>
+                        {% endif %}
+                        {% if product.badge and variants %}<span class="shop-badge shop-badge--tag">{{ product.badge }}</span>{% elif product.is_new and variants %}<span class="shop-badge shop-badge--tag">New</span>{% endif %}
+                        {% if not variants %}
+                        <span class="shop-badge shop-badge--sold-out" data-lang="shopsoldout">
+                            Sold out
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <img class="shop-card__img shop-card__img--front"
+                         src="{{ product.front_image_url }}"
+                         alt="{{ product.name }}, front"
+                         loading="{% if forloop.counter <= 3 %}eager{% else %}lazy{% endif %}"
+                         decoding="async">
+
+                    {% if product.back_image_url %}
+                    <img class="shop-card__img shop-card__img--back"
+                         src="{{ product.back_image_url }}"
+                         alt="{{ product.name }}, back"
+                         loading="lazy"
+                         decoding="async">
+                    {% endif %}
+
+                </a>
+
+                {% if product.back_image_url %}
+                {# Hover shows the back on desktop; touch devices get a button. #}
+                <button type="button" class="shop-card__turn"
+                        aria-label="Show the other side of {{ product.name }}">
+                    <i class="ri-refresh-line" aria-hidden="true"></i>
+                    <span data-lang="shopturn">Turn</span>
+                </button>
+                {% endif %}
+
+                <div class="shop-card__body">
+
+                    <h3 class="shop-card__name">
+                        <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+                    </h3>
+
+                    <p class="shop-price">
+                        <span class="shop-price__now">{{ product|price_for:store_country|money:currency_label }}</span>
+                        {% if product.is_on_sale %}
+                        <span class="shop-price__was">{{ product|compare_for:store_country|money:currency_label }}</span>
+                        {% endif %}
+                    </p>
+
+                    {% if product.description %}
+                    <p class="shop-card__desc">{{ product.description }}</p>
+                    {% endif %}
+
+                    <div class="shop-card__sizes" aria-label="Available sizes">
+                        {% for variant in product.variants.all %}
+                        <span class="shop-size-chip {% if not variant.is_available %}shop-size-chip--out{% endif %}">
+                            {{ variant.get_size_display }}
+                        </span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="shop-card__actions">
+                        {% if variants %}
+                        <a href="{{ product.get_absolute_url }}" class="shop-btn shop-btn--primary">
+                            <span data-lang="shopchoose">Choose size</span>
+                            <i class="ri-arrow-right-line" aria-hidden="true"></i>
+                        </a>
+                        {% else %}
+                        <a href="{{ product.get_absolute_url }}" class="shop-btn shop-btn--ghost">
+                            <span data-lang="shopdetails">View details</span>
+                        </a>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+            </article>
+            {% endwith %}
+            {% endfor %}
+
+        </div>
+
+        {% elif is_filtered or active_category %}
+
+        <div class="shop-empty">
+            <i class="ri-search-eye-line" aria-hidden="true"></i>
+            <h2>Nothing here yet</h2>
+            <p>{% if is_filtered %}No gym wear matches those filters.{% else %}This category is empty for now. New pieces land often.{% endif %}</p>
+            <a href="{% url 'store' %}" class="shop-btn shop-btn--primary">See everything</a>
+        </div>
+
+        {% else %}
+
+        <div class="shop-empty">
+            <i class="ri-t-shirt-line" aria-hidden="true"></i>
+            <h2 data-lang="shopemptytitle">The next drop is on its way</h2>
+            <p data-lang="shopemptybody">
+                There is nothing in the shop right now. Follow along on Instagram
+                and you will know the moment it lands.
+            </p>
+            <a href="https://www.instagram.com/hany.masoud43" target="_blank" rel="noopener"
+               class="shop-btn shop-btn--primary">
+                <i class="ri-instagram-line" aria-hidden="true"></i>
+                <span data-lang="shopfollow">Follow for the drop</span>
+            </a>
+        </div>
+
+        {% endif %}
+
+        {% include "partials/faq.html" %}
+
+        <div class="shop-assurance" id="shipping">
+
+            <div class="shop-assurance__item">
+                <i class="ri-truck-line" aria-hidden="true"></i>
+                <h3 data-lang="shipping1t">Delivery in 2 to 5 days</h3>
+                <p>
+                    {% if free_shipping_threshold %}
+                    Flat rate anywhere in {{ store_country_label }}, and free once your order passes
+                    {{ free_shipping_threshold|money:currency_label }}.
+                    {% else %}
+                    Flat rate anywhere in {{ store_country_label }}, tracked from our door to yours.
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="shop-assurance__item">
+                <i class="ri-ruler-line" aria-hidden="true"></i>
+                <h3 data-lang="shipping2t">Not sure on size?</h3>
+                <p data-lang="shipping2b">
+                    Message us on WhatsApp with your height and weight and we will
+                    tell you which size to take.
+                </p>
+            </div>
+
+            <div class="shop-assurance__item">
+                <i class="ri-refresh-line" aria-hidden="true"></i>
+                <h3 data-lang="shipping3t">Exchanges within 14 days</h3>
+                <p data-lang="shipping3b">
+                    Wrong size is an easy fix. Keep it unworn with the tags on and
+                    we will swap it.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,152 @@
+{% extends "supplements/base_supp.html" %}
+{% load static store_extras %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block robots %}{% if q or selected_brands or selected_flavors or min_price or max_price or in_stock_only or page.number > 1 %}noindex, follow{% else %}index, follow{% endif %}{% endblock %}
+{% block meta_description %}{% if active_category %}{{ active_category.description|default:active_category.name }} — buy online with delivery across Egypt.{% else %}Shop protein, creatine, pre-workout and more. Authentic products, delivery across Egypt.{% endif %}{% endblock %}
+
+{% block supp_content %}
+<div class="sp-container sp-page">
+
+    <nav class="sp-crumbs" aria-label="Breadcrumb">
+        <a href="{% url 'index' %}">Home</a><span>/</span>
+        <a href="{% url 'supplements:home' %}">Supplements</a>
+        {% for label, url in crumbs %}<span>/</span>{% if url %}<a href="{{ url }}">{{ label }}</a>{% else %}<b>{{ label }}</b>{% endif %}{% endfor %}
+        <span class="sp-crumbs__count">
+            <span data-lang="spshowing">Showing</span> {{ page.start_index }}–{{ page.end_index }} <span data-lang="spof">of</span> {{ total_results }} <span data-lang="spresults">results</span>
+        </span>
+    </nav>
+
+    <h1 class="sp-title">{% if q %}<span data-lang="spsearchfor">Search results for</span> “{{ q }}”{% else %}{{ title }}{% endif %}</h1>
+    {% if active_category and active_category.description %}<p class="sp-lead">{{ active_category.description }}</p>{% endif %}
+
+    {# ---------------- Toolbar ---------------- #}
+    <form class="sp-toolbar" method="get" data-sp-toolbar>
+        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+        {% for b in selected_brands %}<input type="hidden" name="brand" value="{{ b }}">{% endfor %}
+        {% for f in selected_flavors %}<input type="hidden" name="flavor" value="{{ f }}">{% endfor %}
+        {% if min_price is not None %}<input type="hidden" name="min" value="{{ min_price }}">{% endif %}
+        {% if max_price is not None %}<input type="hidden" name="max" value="{{ max_price }}">{% endif %}
+        {% if in_stock_only %}<input type="hidden" name="in_stock" value="1">{% endif %}
+
+        <button type="button" class="sp-filter-toggle" data-sp-open-filters><i class="ri-filter-3-line" aria-hidden="true"></i> <span data-lang="spfilters">Filters</span></button>
+
+        <div class="sp-perpage" role="group" aria-label="Products per page">
+            <span class="sp-perpage__label" data-lang="spshow">Show</span>
+            {% for n in per_page_choices %}
+            <button type="submit" name="per_page" value="{{ n }}" class="{% if n == per_page %}is-on{% endif %}">{{ n }}</button>
+            {% endfor %}
+        </div>
+
+        <div class="sp-views" role="group" aria-label="Layout">
+            <button type="button" data-sp-view="list" aria-label="List"><i class="ri-list-check" aria-hidden="true"></i></button>
+            <button type="button" data-sp-view="3" aria-label="3 columns"><i class="ri-layout-grid-fill" aria-hidden="true"></i></button>
+            <button type="button" data-sp-view="4" aria-label="4 columns"><i class="ri-apps-fill" aria-hidden="true"></i></button>
+        </div>
+
+        <label class="sp-sort">
+            <select name="sort" onchange="this.form.submit()" aria-label="Sort">
+                {% for key, label in sorts %}<option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </label>
+    </form>
+
+    <div class="sp-layout">
+        {# ---------------- Products ---------------- #}
+        <section class="sp-results">
+            {% if products %}
+            <div class="sp-grid" data-sp-grid>
+                {% for product in products %}{% include "supplements/_product_card.html" %}{% endfor %}
+            </div>
+
+            {% if paginator.num_pages > 1 %}
+            <nav class="sp-pages" aria-label="Pagination">
+                {% if page.has_previous %}<a href="?{{ keep_qs }}{% if keep_qs %}&{% endif %}page={{ page.previous_page_number }}" aria-label="Previous"><i class="ri-arrow-left-s-line" aria-hidden="true"></i></a>{% endif %}
+                {% for n in paginator.page_range %}
+                    {% if n == page.number %}<span class="is-on">{{ n }}</span>
+                    {% else %}<a href="?{{ keep_qs }}{% if keep_qs %}&{% endif %}page={{ n }}">{{ n }}</a>{% endif %}
+                {% endfor %}
+                {% if page.has_next %}<a href="?{{ keep_qs }}{% if keep_qs %}&{% endif %}page={{ page.next_page_number }}" aria-label="Next"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></a>{% endif %}
+            </nav>
+            {% endif %}
+            {% else %}
+            <div class="sp-empty">
+                <i class="ri-search-eye-line" aria-hidden="true"></i>
+                <h2 data-lang="spnone">No products found</h2>
+                <p data-lang="spnone2">Try a different word, or clear the filters.</p>
+                <a class="sp-btn" href="{% url 'supplements:shop' %}" data-lang="spclear">Clear filters</a>
+            </div>
+            {% endif %}
+        </section>
+
+        {# ---------------- Filters (on the end side, like the reference) ---------------- #}
+        <div class="sp-sheet-overlay" data-sp-filter-overlay hidden></div>
+        <aside class="sp-filters" data-sp-filters aria-label="Filters">
+            <div class="sp-filters__head">
+                <h2 data-lang="spfilters">Filters</h2>
+                <button type="button" class="sp-iconbtn" data-sp-close-filters aria-label="Close"><i class="ri-close-line" aria-hidden="true"></i></button>
+            </div>
+            <form method="get" class="sp-filters__form">
+                {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+                <input type="hidden" name="sort" value="{{ sort }}">
+                <input type="hidden" name="per_page" value="{{ per_page }}">
+
+                <section class="sp-fgroup">
+                    <h3 data-lang="spprice">Filter By Price</h3>
+                    {% if price_ceiling > price_floor %}
+                    <div class="sp-range" data-sp-range data-floor="{{ price_floor|floatformat:0 }}" data-ceiling="{{ price_ceiling|floatformat:0 }}">
+                        <div class="sp-range__track"><span data-sp-range-fill></span>
+                            <input type="range" min="{{ price_floor|floatformat:0 }}" max="{{ price_ceiling|floatformat:0 }}" value="{{ min_price|default:price_floor|floatformat:0 }}" data-sp-range-min aria-label="Minimum price">
+                            <input type="range" min="{{ price_floor|floatformat:0 }}" max="{{ price_ceiling|floatformat:0 }}" value="{{ max_price|default:price_ceiling|floatformat:0 }}" data-sp-range-max aria-label="Maximum price">
+                        </div>
+                        <div class="sp-range__vals">
+                            <span><span data-lang="spprice1">Price</span>: <b data-sp-range-lo>{{ min_price|default:price_floor|floatformat:0 }}</b> — <b data-sp-range-hi>{{ max_price|default:price_ceiling|floatformat:0 }}</b> {{ currency_label }}</span>
+                        </div>
+                        <input type="hidden" name="min" value="{{ min_price|default:'' }}" data-sp-range-min-field>
+                        <input type="hidden" name="max" value="{{ max_price|default:'' }}" data-sp-range-max-field>
+                    </div>
+                    {% endif %}
+                    <button type="submit" class="sp-btn sp-btn--sm" data-lang="spapply">Filter</button>
+                </section>
+
+                {% if filter_brands %}
+                <details class="sp-fgroup" {% if selected_brands %}open{% endif %}>
+                    <summary><span data-lang="spbrand">Brand</span><i class="ri-arrow-down-s-line" aria-hidden="true"></i></summary>
+                    <div class="sp-checks">
+                        {% for b in filter_brands %}
+                        <label><input type="checkbox" name="brand" value="{{ b.slug }}" {% if b.slug in selected_brands %}checked{% endif %}> <span>{{ b.name }}</span> <small>{{ b.n }}</small></label>
+                        {% endfor %}
+                    </div>
+                </details>
+                {% endif %}
+
+                {% if filter_flavors %}
+                <details class="sp-fgroup" {% if selected_flavors %}open{% endif %}>
+                    <summary><span data-lang="spflavor">Flavor</span><i class="ri-arrow-down-s-line" aria-hidden="true"></i></summary>
+                    <div class="sp-checks">
+                        {% for f in filter_flavors %}
+                        <label><input type="checkbox" name="flavor" value="{{ f }}" {% if f in selected_flavors %}checked{% endif %}> <span>{{ f }}</span></label>
+                        {% endfor %}
+                    </div>
+                </details>
+                {% endif %}
+
+                <section class="sp-fgroup sp-fgroup--row">
+                    <label class="sp-switch"><input type="checkbox" name="in_stock" value="1" {% if in_stock_only %}checked{% endif %}> <span data-lang="spinstock">In stock only</span></label>
+                </section>
+
+                <div class="sp-filters__actions">
+                    <button type="submit" class="sp-btn sp-btn--block" data-lang="spapply">Filter</button>
+                    <a class="sp-link" href="{{ request.path }}{% if q %}?q={{ q|urlencode }}{% endif %}" data-lang="spclear">Clear filters</a>
+                </div>
+            </form>
+
+            <section class="sp-fgroup sp-fgroup--stores">
+                <h3 data-lang="sphelp">Need help choosing?</h3>
+                <p data-lang="sphelp2">Ask Coach Hany's team on WhatsApp — we'll match a product to your goal.</p>
+                <a class="sp-btn sp-btn--ghost sp-btn--block" href="https://wa.me/{{ WHATSAPP_NUMBER }}" target="_blank" rel="noopener"><i class="ri-whatsapp-fill" aria-hidden="true"></i> WhatsApp</a>
+            </section>
+        </aside>
+    </div>
+</div>
+{% endblock %}

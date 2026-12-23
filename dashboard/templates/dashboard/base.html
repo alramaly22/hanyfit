@@ -1,0 +1,143 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ page_title|default:"Dashboard" }}{% endblock %} · HANY Dashboard</title>
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="shortcut icon" href="{% static 'images/testo/logo.png' %}" type="image/x-icon">
+    <script>
+        /* Apply the saved theme before first paint so there is no flash. */
+        try { var t = localStorage.getItem('dashTheme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.min.css">
+    <link rel="stylesheet" href="{% static 'dashboard/dashboard.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<div class="dash-shell">
+
+    <aside class="dash-sidebar" id="dash-sidebar" aria-label="Main navigation">
+        <a class="dash-brand" href="{% url 'dashboard_overview' %}">
+            <img src="{% static 'images/testo/logo.png' %}" alt="" width="38" height="38">
+            <span><b>HANY</b><small>Control centre</small></span>
+        </a>
+
+        <button type="button" class="dash-searchbtn" data-palette-open>
+            <i class="ri-search-line" aria-hidden="true"></i>
+            <span>Search or jump to…</span><kbd>Ctrl K</kbd>
+        </button>
+
+        <nav class="dash-nav">
+            {% if dash_can.overview %}<a class="dash-nav__link {% if active == 'overview' %}is-active{% endif %}" href="{% url 'dashboard_overview' %}">
+                <i class="ri-dashboard-3-line" aria-hidden="true"></i> <span>Overview</span>
+            </a>{% endif %}
+            {% if dash_can.orders %}<a class="dash-nav__link {% if active == 'orders' %}is-active{% endif %}" href="{% url 'dashboard_orders' %}">
+                <i class="ri-shopping-bag-3-line" aria-hidden="true"></i> <span>Orders</span>
+                {% if dash_new_orders %}<span class="dash-nav__count">{{ dash_new_orders }}</span>{% endif %}
+            </a>{% endif %}
+
+            {% if dash_can.stock %}<a class="dash-nav__link {% if active == 'stock' %}is-active{% endif %}" href="{% url 'dash_stock' %}">
+                <i class="ri-alarm-warning-line" aria-hidden="true"></i> <span>Stock alerts</span>
+                {% if dash_stock_alerts.total %}<span class="dash-nav__count">{{ dash_stock_alerts.total }}</span>{% endif %}
+            </a>{% endif %}
+
+            {% for g in dash_groups %}
+            <details class="dash-group" {% if active|slice:":4" == "res:" or active == "meals" %}{% for r in g.resources %}{% if active == "res:"|add:r.key %}open{% endif %}{% endfor %}{% if g.key == "meals" and active == "meals" %}open{% endif %}{% else %}open{% endif %}>
+                <summary><i class="{{ g.icon }}" aria-hidden="true"></i> {{ g.label }} <i class="ri-arrow-down-s-line" aria-hidden="true"></i></summary>
+                <div class="dash-group__items">
+                    {% if g.key == "meals" %}
+                    <a class="dash-nav__link {% if active == 'meals' %}is-active{% endif %}" href="{% url 'dashboard_subscriptions' %}">
+                        <i class="ri-repeat-line" aria-hidden="true"></i> <span>Subscriptions</span>
+                    </a>
+                    {% endif %}
+                    {% for r in g.resources %}
+                    <a class="dash-nav__link {% if active == 'res:'|add:r.key %}is-active{% endif %}" href="{{ r.list_url }}">
+                        <i class="{{ r.icon }}" aria-hidden="true"></i> <span>{{ r.plural }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </details>
+            {% endfor %}
+
+            <details class="dash-group" open>
+                <summary><i class="ri-settings-3-line" aria-hidden="true"></i> Site <i class="ri-arrow-down-s-line" aria-hidden="true"></i></summary>
+                <div class="dash-group__items">
+                    {% if dash_can.media %}<a class="dash-nav__link {% if active == 'media' %}is-active{% endif %}" href="{% url 'dash_media' %}"><i class="ri-gallery-line" aria-hidden="true"></i> <span>Media library</span></a>{% endif %}
+                    {% if dash_is_owner %}<a class="dash-nav__link {% if active == 'team' %}is-active{% endif %}" href="{% url 'dash_team' %}"><i class="ri-team-line" aria-hidden="true"></i> <span>Team &amp; access</span></a>{% endif %}
+                    <a class="dash-nav__link" href="/" target="_blank" rel="noopener"><i class="ri-global-line" aria-hidden="true"></i> <span>Open the website</span></a>
+                </div>
+            </details>
+        </nav>
+
+        <div class="dash-sidebar__footer">
+            <div class="dash-user">
+                <span class="dash-user__avatar">{{ request.user.get_username|slice:":1"|upper }}</span>
+                <div>
+                    <div class="dash-user__name">{{ request.user.get_username }}</div>
+                    <div class="dash-user__role">{% if request.user.is_superuser %}Owner{% else %}Dashboard access{% endif %}</div>
+                </div>
+            </div>
+            <div class="dash-footer-row">
+                <button type="button" class="dash-chip-btn" id="dash-lang" aria-label="Switch language">عربي</button>
+                <button type="button" class="dash-chip-btn" id="dash-theme" aria-label="Switch light/dark theme"><i class="ri-contrast-2-line" aria-hidden="true"></i></button>
+                <a href="{% url 'dashboard_logout' %}" class="dash-chip-btn dash-logout" aria-label="Log out" title="Log out"><i class="ri-logout-box-r-line" aria-hidden="true"></i></a>
+            </div>
+        </div>
+    </aside>
+    <div class="dash-scrim" id="dash-scrim"></div>
+
+    <div class="dash-main">
+        <header class="dash-topbar">
+            <div class="dash-topbar__left">
+                <button class="dash-menu-toggle" id="dash-menu-toggle" aria-label="Open menu" aria-controls="dash-sidebar"><i class="ri-menu-line" aria-hidden="true"></i></button>
+                <div style="min-width:0">
+                    {% if group_label %}<div class="dash-crumb">{{ group_label }}{% if resource %} / <a href="{{ resource.list_url }}">{{ resource.plural }}</a>{% endif %}</div>{% endif %}
+                    <h1>{% block page_heading %}{{ page_title }}{% endblock %}</h1>
+                </div>
+            </div>
+            <div class="dash-topbar__right">
+                <button type="button" class="dash-iconbtn" data-palette-open aria-label="Search"><i class="ri-search-line" aria-hidden="true"></i></button>
+                <div class="dash-menu" data-menu>
+                    <button type="button" class="dz-btn dz-btn--primary dz-btn--sm" data-menu-toggle aria-haspopup="true"><i class="ri-add-line" aria-hidden="true"></i> <span class="dz-hide-sm">New</span></button>
+                    <div class="dash-menu__panel" role="menu">
+                        <div class="dash-menu__label">Create</div>
+                        {% for item in dash_quick_new %}<a href="{{ item.url }}" role="menuitem"><i class="{{ item.icon }}" aria-hidden="true"></i> {{ item.label }}</a>{% endfor %}
+                    </div>
+                </div>
+                {% if dash_can.stock %}<a class="dash-iconbtn" href="{% url 'dash_stock' %}" aria-label="Stock alerts{% if dash_stock_alerts.total %}: {{ dash_stock_alerts.total }}{% endif %}" title="Stock alerts">
+                    <i class="ri-alarm-warning-line" aria-hidden="true"></i>
+                    {% if dash_stock_alerts.total %}<span class="dash-dot">{{ dash_stock_alerts.total }}</span>{% endif %}
+                </a>{% endif %}
+                {% if dash_can.orders %}<a class="dash-iconbtn" href="{% url 'dashboard_orders' %}?status=new" aria-label="New orders">
+                    <i class="ri-notification-3-line" aria-hidden="true"></i>
+                    {% if dash_new_orders %}<span class="dash-dot">{{ dash_new_orders }}</span>{% endif %}
+                </a>{% endif %}
+                <a class="dash-iconbtn dz-hide-sm" href="/" target="_blank" rel="noopener" aria-label="Open the website"><i class="ri-external-link-line" aria-hidden="true"></i></a>
+            </div>
+        </header>
+
+        <main class="dash-content">
+            {% if messages %}
+            <div class="dash-flash" role="status">
+                {% for message in messages %}<div class="dash-flash__item dash-flash__item--{{ message.tags|default:'info' }}">{{ message }}</div>{% endfor %}
+            </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<div class="dz-palette" id="dz-palette" role="dialog" aria-modal="true" aria-label="Search the dashboard">
+    <div class="dz-palette__box">
+        <div class="dz-palette__input"><i class="ri-search-line" aria-hidden="true"></i><input type="text" id="dz-palette-input" placeholder="Type to search pages and actions…" autocomplete="off" aria-label="Search"></div>
+        <div class="dz-palette__list" id="dz-palette-list"></div>
+    </div>
+</div>
+{{ dash_palette|json_script:"dash-palette-data" }}
+<script src="{% static 'dashboard/i18n.js' %}" defer></script>
+<script src="{% static 'dashboard/dashboard.js' %}" defer></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

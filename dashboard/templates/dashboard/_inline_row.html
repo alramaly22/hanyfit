@@ -1,0 +1,9 @@
+<tr>
+    {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+    {% for field in f.visible_fields %}
+        {% if field.name != "DELETE" %}
+        <td>{% if field.field.widget.input_type == "checkbox" %}<input type="checkbox" class="dz-chk" name="{{ field.html_name }}" id="{{ field.id_for_label }}" {% if field.value %}checked{% endif %}>{% else %}{{ field }}{% endif %}{% if field.errors %}<ul class="dz-error">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}</td>
+        {% endif %}
+    {% endfor %}
+    <td>{% if f.DELETE %}<input type="checkbox" class="dz-chk" name="{{ f.DELETE.html_name }}" id="{{ f.DELETE.id_for_label }}" title="Remove this row" aria-label="Remove this row">{% endif %}</td>
+</tr>

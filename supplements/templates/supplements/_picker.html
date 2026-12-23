@@ -1,0 +1,45 @@
+{% load store_extras %}
+{# Flavour / size picker + quantity + add. Used by the product page and the quick view. #}
+<form class="sp-picker" method="post" action="{% url 'supplements:cart_add' %}"
+      data-sp-picker data-variants='{{ variants|json_script_safe }}'>
+    {% csrf_token %}
+    <input type="hidden" name="variant" value="{{ default_variant.pk|default:'' }}" data-sp-variant-field>
+
+    <div class="sp-picker__price" aria-live="polite">
+        <strong data-sp-price>{% if default_variant %}{{ default_variant|price_for:store_country|money:currency_label }}{% endif %}</strong>
+        <s data-sp-compare {% if not default_variant.is_on_sale or not default_variant.discount_percent %}hidden{% endif %}>{% if default_variant.is_on_sale %}{{ default_variant|compare_for:store_country|money:currency_label }}{% endif %}</s>
+        <span class="sp-pill sp-pill--sale" data-sp-discount {% if not default_variant.is_on_sale or not default_variant.discount_percent %}hidden{% endif %}>-{{ default_variant.discount_percent }}%</span>
+    </div>
+    <p class="sp-picker__per" data-sp-per hidden></p>
+
+    {% with flavors=product.flavors sizes=product.sizes %}
+    {% if flavors %}
+    <fieldset class="sp-opt">
+        <legend><span data-lang="spflavor">Flavor</span>: <b data-sp-flavor-label></b></legend>
+        <div class="sp-chips" data-sp-flavors>
+            {% for f in flavors %}<button type="button" class="sp-chip" data-flavor="{{ f }}">{{ f }}</button>{% endfor %}
+        </div>
+    </fieldset>
+    {% endif %}
+    {% if sizes %}
+    <fieldset class="sp-opt">
+        <legend><span data-lang="spsize">Size</span>: <b data-sp-size-label></b></legend>
+        <div class="sp-chips" data-sp-sizes>
+            {% for s in sizes %}<button type="button" class="sp-chip" data-size="{{ s }}">{{ s }}</button>{% endfor %}
+        </div>
+    </fieldset>
+    {% endif %}
+    {% endwith %}
+
+    <p class="sp-stock" data-sp-stock></p>
+    <p class="sp-inline-error" data-sp-error role="alert" hidden></p>
+
+    <div class="sp-buy sp-buy--lg">
+        <div class="sp-buy__stepper" data-sp-stepper data-max="{{ default_variant.stock|default:1 }}">
+            <button type="button" data-step="down" aria-label="Decrease">-</button>
+            <input type="number" name="quantity" value="1" min="1" max="{{ default_variant.stock|default:1 }}" aria-label="Quantity">
+            <button type="button" data-step="up" aria-label="Increase">+</button>
+        </div>
+        <button type="submit" class="sp-buy__add" data-sp-submit data-lang="spadd" {% if not default_variant %}disabled{% endif %}>Add To Cart</button>
+    </div>
+</form>

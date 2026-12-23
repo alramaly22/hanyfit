@@ -1,0 +1,243 @@
+{% extends "store/dashboard/base.html" %}
+{% load store_extras %}
+{% block title %}Overview{% endblock %}
+
+{% block content %}
+
+<div class="dz-pagehead">
+    <div>
+        <h2>Good to see you, {{ request.user.get_username }}</h2>
+        <p>Everything that needs a decision today, across sportswear, supplements and meals.</p>
+    </div>
+</div>
+
+{% include "store/dashboard/_analytics.html" %}
+
+<div class="dash-grid" style="margin:1.25rem 0">
+    {% for a in attention %}
+    <a class="dash-card" href="{{ a.url }}" style="display:block;transition:border-color .2s">
+        <div class="dash-card__label"><i class="{{ a.icon }}"></i> {{ a.label }}</div>
+        <div class="dash-card__value" style="color:{% if a.tone == 'bad' %}var(--dash-danger){% elif a.tone == 'warn' %}var(--dash-warning){% else %}var(--dash-success){% endif %}">{{ a.value }}</div>
+        <div class="dash-card__sub">{% if a.value %}Tap to review →{% else %}All clear{% endif %}</div>
+    </a>
+    {% endfor %}
+</div>
+
+<div class="dash-two-col" style="margin-bottom:1.25rem">
+    <div class="dash-panel" style="margin-top:0">
+        <div class="dash-panel__head"><h2>Where the money comes from</h2><span class="dash-card__sub">Last 30 days · paid orders in EGP</span></div>
+        {% for sec in section_split %}
+        <div style="display:flex;align-items:center;gap:.9rem;padding:.7rem 0;border-top:1px solid var(--dash-line)">
+            <i class="{{ sec.icon }}" style="font-size:1.4rem;color:var(--dash-accent-2);width:1.6rem;text-align:center"></i>
+            <div style="flex:1;min-width:0">
+                <div style="display:flex;justify-content:space-between;gap:1rem;font-weight:600"><span>{{ sec.label }}</span><span>{{ sec.revenue|money:"EGP" }}</span></div>
+                <div style="height:6px;border-radius:6px;background:var(--dash-panel-raised);margin-top:.4rem;overflow:hidden"><div style="height:100%;width:{{ sec.share }}%;background:linear-gradient(90deg,var(--dash-accent),var(--dash-accent-2))"></div></div>
+                <div class="dash-card__sub">{{ sec.units }} unit{{ sec.units|pluralize }} · {{ sec.share }}% of sales</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="dash-panel" style="margin-top:0">
+        <div class="dash-panel__head"><h2>Stock alerts</h2><a class="dz-btn dz-btn--sm" href="{% url 'dash_stock' %}">Manage</a></div>
+        {% if low_stock %}
+        <table class="dash-table"><tbody>
+            {% for a in low_stock %}<tr><td><a href="{{ a.edit_url }}">{{ a.product }}</a><br><small style="color:var(--dash-muted)">{{ a.label }} · {{ a.shop }} · alert at {{ a.threshold }}</small></td><td class="is-num"><span class="dz-stock {% if a.kind == 'out' %}dz-stock--out{% else %}dz-stock--low{% endif %}">{% if a.kind == 'out' %}Sold out{% else %}{{ a.stock }} left{% endif %}</span></td></tr>{% endfor %}
+        </tbody></table>
+        {% else %}<div class="dash-empty" style="padding:1.5rem"><i class="ri-checkbox-circle-line"></i><p>Stock levels look healthy.</p></div>{% endif %}
+    </div>
+</div>
+
+<div class="dash-grid">
+
+    <div class="dash-card dash-card--accent">
+        <div class="dash-card__label"><i class="ri-shopping-bag-3-line"></i> Total orders</div>
+        <div class="dash-card__value">{{ order_counts.total }}</div>
+        <div class="dash-card__sub">{{ order_counts.paid }} paid</div>
+    </div>
+
+    <div class="dash-card">
+        <div class="dash-card__label"><i class="ri-money-dollar-circle-line"></i> Revenue</div>
+        {% if revenue_by_currency %}
+        <div class="dash-card__value">
+            {% for row in revenue_by_currency %}{{ row.total|money:row.currency }}{% if not forloop.last %} · {% endif %}{% endfor %}
+        </div>
+        <div class="dash-card__sub">All time, paid orders</div>
+        {% else %}
+        <div class="dash-card__value">—</div>
+        <div class="dash-card__sub">No paid orders yet</div>
+        {% endif %}
+    </div>
+
+    <div class="dash-card">
+        <div class="dash-card__label"><i class="ri-calendar-event-line"></i> Revenue today</div>
+        {% if revenue_today %}
+        <div class="dash-card__value">
+            {% for row in revenue_today %}{{ row.total|money:row.currency }}{% if not forloop.last %} · {% endif %}{% endfor %}
+        </div>
+        {% else %}
+        <div class="dash-card__value">—</div>
+        {% endif %}
+        <div class="dash-card__sub">Since midnight</div>
+    </div>
+
+    <div class="dash-card">
+        <div class="dash-card__label"><i class="ri-line-chart-line"></i> Avg. order value</div>
+        {% if aov_by_currency %}
+        <div class="dash-card__value">
+            {% for row in aov_by_currency %}{{ row.value|money:row.currency }}{% if not forloop.last %} · {% endif %}{% endfor %}
+        </div>
+        {% else %}
+        <div class="dash-card__value">—</div>
+        {% endif %}
+        <div class="dash-card__sub">Paid orders</div>
+    </div>
+
+    <div class="dash-card">
+        <div class="dash-card__label"><i class="ri-t-shirt-line"></i> Products</div>
+        <div class="dash-card__value">{{ product_count }}</div>
+        <div class="dash-card__sub">{{ sold_out_count }} sold out</div>
+    </div>
+
+    <div class="dash-card">
+        <div class="dash-card__label"><i class="ri-user-line"></i> Customers</div>
+        <div class="dash-card__value">{{ customer_count }}</div>
+        <div class="dash-card__sub">Unique phone numbers</div>
+    </div>
+
+</div>
+
+<!-- ============== ORDER STATUS BREAKDOWN ============== -->
+<div class="dash-panel">
+    <div class="dash-panel__head"><h2>Orders by status</h2></div>
+    <div style="display:flex;flex-wrap:wrap;gap:.6rem;">
+        <span class="dash-badge dash-badge--new">New · {{ order_counts.new }}</span>
+        <span class="dash-badge dash-badge--confirmed">Confirmed · {{ order_counts.confirmed }}</span>
+        <span class="dash-badge dash-badge--processing">Processing · {{ order_counts.processing }}</span>
+        <span class="dash-badge dash-badge--shipped">Shipped · {{ order_counts.shipped }}</span>
+        <span class="dash-badge dash-badge--delivered">Delivered · {{ order_counts.delivered }}</span>
+        <span class="dash-badge dash-badge--cancelled">Cancelled · {{ order_counts.cancelled }}</span>
+    </div>
+</div>
+
+<div class="dash-two-col">
+
+    <!-- ============== RECENT ORDERS ============== -->
+    <div class="dash-panel" style="margin-top:0;">
+        <div class="dash-panel__head">
+            <h2>Recent orders</h2>
+            <a href="{% url 'dashboard_orders' %}" class="dash-btn">View all <i class="ri-arrow-right-line"></i></a>
+        </div>
+
+        {% if recent_orders %}
+        <div style="overflow-x:auto;">
+            <table class="dash-table">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Customer</th>
+                        <th>Country</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr onclick="window.location='{% url 'dashboard_order_detail' order.order_number %}'" style="cursor:pointer;">
+                        <td>{{ order.order_number }}</td>
+                        <td>{{ order.full_name }}</td>
+                        <td>{{ order.get_country_display }}</td>
+                        <td>{{ order.total_price|money:order.currency }}</td>
+                        <td><span class="dash-badge dash-badge--{{ order.order_status }}">{{ order.get_order_status_display }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="dash-empty">
+            <i class="ri-inbox-line"></i>
+            <p>No orders yet. Once your first order comes in, it will show up here.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div>
+        <!-- ============== RECENT CUSTOMERS ============== -->
+        <div class="dash-panel">
+            <div class="dash-panel__head"><h2>Recent customers</h2></div>
+            {% if recent_customers %}
+            <table class="dash-table">
+                <tbody>
+                    {% for c in recent_customers %}
+                    <tr>
+                        <td>{{ c.full_name }}<br><span style="color:var(--dash-muted);font-size:.76rem;">{{ c.phone }}</span></td>
+                        <td style="text-align:right;">{{ c.country }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="dash-empty" style="padding:1.5rem 1rem;">
+                <i class="ri-user-line"></i>
+                <p>No customers yet.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- ============== TOP PAGES ============== -->
+        <div class="dash-panel">
+            <div class="dash-panel__head"><h2>Most visited pages (30d)</h2></div>
+            {% if top_pages %}
+            <table class="dash-table">
+                <tbody>
+                    {% for row in top_pages %}
+                    <tr>
+                        <td style="font-family:monospace;font-size:.78rem;">{{ row.path }}</td>
+                        <td style="text-align:right;">{{ row.views }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="dash-empty" style="padding:1.5rem 1rem;">
+                <i class="ri-eye-line"></i>
+                <p>No visits recorded yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+(function () {
+    var d = JSON.parse(document.getElementById("analytics-data").textContent), charts = [];
+    var fmt = { hour: { hour: "numeric" }, day: { day: "numeric", month: "short" }, month: { month: "short", year: "2-digit" } }[d.unit];
+    fmt.timeZone = "Africa/Cairo";
+    function draw() {
+        if (!window.Chart) { return; }
+        var ar = document.documentElement.lang === "ar";
+        var labels = d.labels.map(function (x) { return new Intl.DateTimeFormat(ar ? "ar-EG-u-nu-latn" : "en-GB", fmt).format(new Date(x)); });
+        var t = ar ? ["الزوار", "مشاهدات الصفحات", "المبيعات (جنيه)", "المبيعات (ريال)", "الطلبات"] : ["Visitors", "Page views", "Sales (EGP)", "Sales (SAR)", "Orders"];
+        function line(i, data, color, axis) { return { type: "line", label: t[i], data: data, borderColor: color, backgroundColor: color, tension: .3, yAxisID: axis || "y" }; }
+        function bar(i, data, color) { return { type: "bar", label: t[i], data: data, backgroundColor: color, borderRadius: 4, yAxisID: "y" }; }
+        var tick = { color: "#9a938c", precision: 0 }, y = { beginAtZero: true, ticks: tick, grid: { color: "rgba(128,128,128,.15)" } };
+        function make(id, sets, extra) {
+            var scales = { x: { ticks: tick, grid: { display: false }, reverse: ar }, y: y };
+            if (extra) { scales.y1 = { beginAtZero: true, position: ar ? "left" : "right", ticks: tick, grid: { display: false } }; }
+            return new Chart(document.getElementById(id), { data: { labels: labels, datasets: sets },
+                options: { interaction: { mode: "index", intersect: false }, plugins: { legend: { labels: { color: "#9a938c" } } }, scales: scales } });
+        }
+        charts.forEach(function (c) { c.destroy(); });
+        charts = [make("visitorsChart", [bar(0, d.visitors, "#d66a1f"), line(1, d.views, "#2ecc71")]),
+                  make("salesChart", [bar(2, d.egp, "#d66a1f"), bar(3, d.sar, "#2ecc71"), line(4, d.orders, "#7cb8ff", "y1")], true)];
+    }
+    window.addEventListener("dashlangchange", draw);
+    window.addEventListener("load", draw);
+})();
+</script>
+{% endblock %}

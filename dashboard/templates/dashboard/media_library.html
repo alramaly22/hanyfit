@@ -1,0 +1,54 @@
+{% extends "dashboard/base.html" %}
+{% block extra_head %}
+<style>
+    .dz-media { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .9rem; }
+    .dz-media__item { background: var(--dash-panel-raised); border: 1px solid var(--dash-line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+    .dz-media__item img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #000; }
+    .dz-media__meta { padding: .55rem .7rem; font-size: .76rem; color: var(--dash-muted); display: grid; gap: .35rem; }
+    .dz-media__meta .dz-rowact { justify-content: flex-start; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="dz-pagehead">
+    <div>
+        <h2>Media library</h2>
+        <p>Every picture you upload from the dashboard lives here. Pictures are shrunk automatically so the site stays fast. A picture still used by a product can't be deleted.</p>
+    </div>
+    <div class="dz-pagehead__actions">
+        <label class="dz-btn dz-btn--primary"><i class="ri-upload-2-line" aria-hidden="true"></i> Upload pictures
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden data-media-multi>
+        </label>
+        <span class="dash-crumb" data-media-status></span>
+    </div>
+</div>
+<div class="dash-panel">
+    {% if items %}
+    <div class="dz-media">
+        {% for item in items %}
+        <figure class="dz-media__item" style="margin:0">
+            <img src="{{ item.url }}" alt="" loading="lazy" width="170" height="170">
+            <figcaption class="dz-media__meta">
+                <span>{{ item.asset.width }}×{{ item.asset.height }} · {{ item.asset.size|filesizeformat }}</span>
+                <span>{% if item.used %}<span class="dash-badge dash-badge--good">In use</span>{% else %}<span class="dash-badge">Unused</span>{% endif %}</span>
+                <div class="dz-rowact">
+                    <a href="{{ item.url }}" target="_blank" rel="noopener" title="Open" aria-label="Open"><i class="ri-external-link-line"></i></a>
+                    <a href="#" onclick="navigator.clipboard&&navigator.clipboard.writeText(location.origin+'{{ item.url }}');this.style.color='var(--dash-success)';return false;" title="Copy address" aria-label="Copy address"><i class="ri-file-copy-line"></i></a>
+                    {% if not item.used %}
+                    <form method="post" style="display:inline">{% csrf_token %}<input type="hidden" name="delete" value="{{ item.asset.pk }}"><button class="dz-btn dz-btn--sm dz-btn--danger" style="padding:.3rem .5rem" data-confirm="Delete this picture?" aria-label="Delete"><i class="ri-delete-bin-line"></i></button></form>
+                    {% endif %}
+                </div>
+            </figcaption>
+        </figure>
+        {% endfor %}
+    </div>
+    <div class="dash-pagination"><span>{{ page.paginator.count }} pictures</span>
+        <div class="dz-pages">
+            {% if page.has_previous %}<a class="dz-btn dz-btn--sm" href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+            {% if page.has_next %}<a class="dz-btn dz-btn--sm" href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="dash-empty"><i class="ri-gallery-line"></i><h3>No pictures yet</h3><p>Upload product photos here, or straight from a product's edit page.</p></div>
+    {% endif %}
+</div>
+{% endblock %}

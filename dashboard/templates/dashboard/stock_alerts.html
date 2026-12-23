@@ -1,0 +1,57 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<style>
+@media (max-width: 700px) {
+    .stock-t thead { display: none; }
+    .stock-t, .stock-t tbody { display: block; }
+    .stock-t tr { display: grid; gap: .45rem; padding: .9rem 1rem; border-bottom: 1px solid var(--dash-line, #ffffff14); }
+    .stock-t td { display: block; padding: 0; border: 0; }
+    .stock-t td:nth-child(2) { color: var(--dash-muted); font-size: .85rem; }
+}
+</style>
+<div class="dash-panel">
+    <div class="dash-panel__head">
+        <h2>Stock alerts</h2>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <a class="dz-btn {% if not show %}dz-btn--primary{% endif %}" href="{% url 'dash_stock' %}">All ({{ counts.total }})</a>
+            <a class="dz-btn {% if show == 'low' %}dz-btn--primary{% endif %}" href="?show=low">Running low ({{ counts.low }})</a>
+            <a class="dz-btn {% if show == 'out' %}dz-btn--primary{% endif %}" href="?show=out">Sold out ({{ counts.out }})</a>
+        </div>
+    </div>
+    <p class="dz-help" style="padding:0 1rem">
+        You set the warning level for each size or flavour when you add the product (the “Alert at” box).
+        Type the new quantity after a delivery and press Update.
+    </p>
+    {% if alerts %}
+    <div class="dz-inline-scroll">
+    <table class="dash-table stock-t">
+        <thead><tr><th>Product</th><th>Shop</th><th>Status</th><th>Restock</th></tr></thead>
+        <tbody>
+        {% for a in alerts %}
+        <tr>
+            <td><a href="{{ a.edit_url }}"><b>{{ a.product }}</b></a><br><small style="color:var(--dash-muted)">{{ a.label }}</small></td>
+            <td>{{ a.shop }}</td>
+            <td>
+                {% if a.kind == "out" %}<span class="dz-stock dz-stock--out">Sold out</span>
+                {% else %}<span class="dz-stock dz-stock--low">{{ a.stock }} left</span>{% endif %}
+                <br><small style="color:var(--dash-muted)">Alert at {{ a.threshold }}</small>
+            </td>
+            <td>
+                <form method="post" action="{% url 'dash_restock' a.kind_key a.pk %}" style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <input class="dz-qnum" type="number" name="stock" min="0" value="{{ a.stock }}" aria-label="New quantity for {{ a.product }} {{ a.label }}" style="width:5.5rem">
+                    <input class="dz-qnum" type="number" name="low_stock_threshold" min="0" value="{{ a.threshold }}" aria-label="Alert level" title="Alert at" style="width:4.5rem">
+                    <button class="dz-btn dz-btn--primary" type="submit">Update</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <div class="dash-empty"><i class="ri-check-line" aria-hidden="true"></i><p>No stock problems. Everything is above its alert level.</p></div>
+    {% endif %}
+</div>
+{% endblock %}

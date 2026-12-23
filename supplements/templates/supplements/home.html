@@ -1,0 +1,88 @@
+{% extends "supplements/base_supp.html" %}
+{% load static store_extras %}
+
+{% block title %}Protein, Creatine & Sports Supplements in Egypt{% endblock %}
+{% block og_title %}HanyFit Supplements{% endblock %}
+{% block twitter_title %}HanyFit Supplements{% endblock %}
+
+{% block supp_content %}
+<div class="sp-container sp-page">
+
+    {# ---------------- Hero ---------------- #}
+    <section class="sp-hero">
+        <div class="sp-hero__copy">
+            <p class="sp-eyebrow" data-lang="sphero0">COACH-APPROVED · AUTHENTIC</p>
+            <h1 data-lang="sphero1">Fuel the work. Own the result.</h1>
+            <p class="sp-hero__sub" data-lang="sphero2">Protein, creatine and the essentials — genuine products, fast delivery across Egypt, no account needed.</p>
+            <div class="sp-hero__cta">
+                <a class="sp-btn" href="{% url 'supplements:shop' %}" data-lang="sphero3">Shop all</a>
+                <a class="sp-btn sp-btn--ghost" href="{% url 'supplements:deals' %}" data-lang="spdeals">Promotions</a>
+            </div>
+            <ul class="sp-hero__trust">
+                <li><i class="ri-shield-check-fill" aria-hidden="true"></i> <span data-lang="sptrust1">100% authentic</span></li>
+                <li><i class="ri-truck-fill" aria-hidden="true"></i> <span data-lang="sptrust2">Fast delivery</span></li>
+                <li><i class="ri-hand-coin-fill" aria-hidden="true"></i> <span data-lang="sptrust3">Secure online payment</span></li>
+            </ul>
+        </div>
+                <div class="sp-hero__art" aria-hidden="true">
+            <img src="{% static 'images/supplements/hey.jpeg' %}" alt="" loading="eager" decoding="async">
+        </div>
+    </section>
+
+    {% if free_shipping_threshold %}
+    <p class="sp-strip"><i class="ri-gift-2-fill" aria-hidden="true"></i> <span data-lang="spstrip">Free shipping on orders over</span> <b>{{ free_shipping_threshold|money:currency_label }}</b></p>
+    {% endif %}
+
+    {# ---------------- Category tiles ---------------- #}
+    <section class="sp-section">
+        <header class="sp-section__head"><h2 data-lang="spcats">Shop by category</h2></header>
+        <div class="sp-tiles">
+            {% for c in nav_categories %}
+            <a class="sp-tile" href="{{ c.get_absolute_url }}">
+                <i class="{{ c.icon }}" aria-hidden="true"></i>
+                <b>{{ c.name }}</b>
+                <small>{{ c.product_count }}</small>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% if best_sellers %}
+    <section class="sp-section">
+        <header class="sp-section__head"><h2 data-lang="spbest">Best sellers</h2><a class="sp-link" href="{% url 'supplements:shop' %}" data-lang="spviewall">View all</a></header>
+        <div class="sp-grid sp-grid--home">{% for product in best_sellers %}{% include "supplements/_product_card.html" %}{% endfor %}</div>
+    </section>
+    {% endif %}
+
+    {% if home_brands %}
+    <section class="sp-section">
+        <header class="sp-section__head"><h2 data-lang="spbrands">Brands</h2><a class="sp-link" href="{% url 'supplements:brands' %}" data-lang="spviewall">View all</a></header>
+        <div class="sp-brands">
+            {% for b in home_brands %}<a href="{{ b.get_absolute_url }}">{% if b.logo_url %}<img src="{{ b.logo_url }}" alt="{{ b.name }}" loading="lazy">{% else %}{{ b.name }}{% endif %}</a>{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if new_arrivals %}
+    <section class="sp-section">
+        <header class="sp-section__head"><h2 data-lang="spnewarr">New arrivals</h2></header>
+        <div class="sp-grid sp-grid--home">{% for product in new_arrivals %}{% include "supplements/_product_card.html" %}{% endfor %}</div>
+    </section>
+    {% endif %}
+
+    {# Recently viewed lives in the visitor's browser (no login). #}
+    <section class="sp-section" data-sp-recent hidden>
+        <header class="sp-section__head"><h2 data-lang="sprecent">Recently viewed</h2></header>
+        <div class="sp-grid sp-grid--home" data-sp-recent-grid></div>
+    </section>
+
+    {% include "partials/faq.html" %}
+
+    <section class="sp-why">
+        <div><i class="ri-shield-check-fill" aria-hidden="true"></i><b data-lang="spwhy1">Genuine products</b><p data-lang="spwhy1p">Sourced from trusted distributors — never fakes.</p></div>
+        <div><i class="ri-truck-fill" aria-hidden="true"></i><b data-lang="spwhy2">Delivery across Egypt</b><p data-lang="spwhy2p">Order today, we ship fast to every governorate.</p></div>
+        <div><i class="ri-secure-payment-fill" aria-hidden="true"></i><b data-lang="spwhy3">Secure payment</b><p data-lang="spwhy3p">Pay online by card or wallet through Fawaterk.</p></div>
+        <div><i class="ri-customer-service-2-fill" aria-hidden="true"></i><b data-lang="spwhy4">Real advice</b><p data-lang="spwhy4p">Not sure what to pick? Chat with our team.</p></div>
+    </section>
+</div>
+{% endblock %}

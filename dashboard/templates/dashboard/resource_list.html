@@ -1,0 +1,131 @@
+{% extends "dashboard/base.html" %}
+{% load store_extras dashboard_extras %}
+
+{% block content %}
+<div class="dz-pagehead">
+    <div>
+        <h2>{{ resource.plural }}</h2>
+        {% if resource.blurb %}<p>{{ resource.blurb }}</p>{% endif %}
+    </div>
+    <div class="dz-pagehead__actions">
+        {% if resource.allow_create %}
+        <a class="dz-btn dz-btn--primary" href="{{ resource.new_url }}"><i class="ri-add-line" aria-hidden="true"></i> New {{ resource.singular }}</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if summary %}
+<div class="dz-stats">
+    {% for label, value, tone in summary %}<div class="dz-stat {% if tone %}dz-stat--{{ tone }}{% endif %}"><b>{{ value }}</b><span>{{ label }}</span></div>{% endfor %}
+</div>
+{% endif %}
+
+<div class="dash-panel">
+    <form class="dz-toolbar" method="get">
+        <div class="dz-search"><i class="ri-search-line" aria-hidden="true"></i><input type="search" name="q" value="{{ q }}" placeholder="Search {{ resource.plural|lower }}…" aria-label="Search"></div>
+        <div class="dash-filters">
+            {% for flt, options, current in filters %}
+            <select name="{{ flt.param }}" onchange="this.form.submit()" aria-label="{{ flt.label }}">
+                <option value="">{{ flt.label }}: all</option>
+                {% for value, label in options %}<option value="{{ value }}" {% if value|stringformat:"s" == current %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            {% endfor %}
+            {% if sort %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+            <button class="dz-btn dz-btn--ghost dz-btn--sm" type="submit">Search</button>
+            {% if has_filters %}<a class="dz-btn dz-btn--sm" href="{{ resource.list_url }}"><i class="ri-close-line" aria-hidden="true"></i> Clear</a>{% endif %}
+        </div>
+    </form>
+
+    {% if rows %}
+    <form method="post" action="{% url 'dash_bulk' resource.key %}" id="bulk-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        {% if can_bulk %}
+        <div class="dz-bulkbar" data-bulkbar>
+            <b><span data-bulk-count>0</span> selected</b>
+            <button class="dz-btn dz-btn--sm" name="action" value="show" type="submit"><i class="ri-eye-line" aria-hidden="true"></i> Show</button>
+            <button class="dz-btn dz-btn--sm" name="action" value="hide" type="submit"><i class="ri-eye-off-line" aria-hidden="true"></i> Hide</button>
+            {% if resource.allow_delete %}<button class="dz-btn dz-btn--sm dz-btn--danger" name="action" value="delete" type="submit" data-confirm="Delete the selected {{ resource.plural|lower }}? This cannot be undone."><i class="ri-delete-bin-line" aria-hidden="true"></i> Delete</button>{% endif %}
+        </div>
+        {% endif %}
+
+        <div class="dash-tablewrap">
+        <table class="dash-table">
+            <thead>
+                <tr>
+                    {% if can_bulk %}<th style="width:34px"><input type="checkbox" class="dz-check" data-bulk-all aria-label="Select all"></th>{% endif %}
+                    {% for col in resource.columns %}
+                    <th class="{% if col.kind == 'money' or col.kind == 'number' %}is-num{% endif %}">
+                        {% if col.sort %}
+                        <a href="?{% if keep_qs %}{{ keep_qs }}&{% endif %}sort={% if sort == col.sort %}-{% endif %}{{ col.sort }}" class="{% if sort == col.sort or sort == '-'|add:col.sort %}is-sorted{% endif %}">{{ col.label }}{% if sort == col.sort %} <i class="ri-arrow-up-s-line"></i>{% elif sort == '-'|add:col.sort %} <i class="ri-arrow-down-s-line"></i>{% endif %}</a>
+                        {% else %}{{ col.label }}{% endif %}
+                    </th>
+                    {% endfor %}
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    {% if can_bulk %}<td><input type="checkbox" class="dz-check" name="ids" value="{{ row.obj.pk }}" data-bulk-row aria-label="Select row"></td>{% endif %}
+                    {% for cell in row.cells %}
+                    {% with col=cell.col v=cell.value %}
+                    <td class="{% if col.kind == 'money' or col.kind == 'number' %}is-num{% endif %}">
+                        {% if col.kind == "title" %}
+                            <a class="dz-title" href="{{ row.edit_url }}">
+                                {% if col.thumb is not None %}
+                                    {% with img=col.thumb|call:row.obj %}{% if img %}<img class="dz-title__img" src="{{ img }}" alt="" loading="lazy" width="46" height="54">{% else %}<span class="dz-title__ph"><i class="{{ resource.icon }}" aria-hidden="true"></i></span>{% endif %}{% endwith %}
+                                {% endif %}
+                                <span><b>{{ v }}</b>{% if col.sub %}<small>{{ col.sub|call:row.obj }}</small>{% endif %}</span>
+                            </a>
+                        {% elif col.kind == "money" %}{% if v is not None and v != "" %}{{ v|money:"EGP" }}{% else %}—{% endif %}
+                        {% elif col.kind == "bool" %}
+                            {% if col.toggle %}<button type="button" class="dz-switch" role="switch" aria-checked="{% if v %}true{% else %}false{% endif %}" aria-label="{{ col.label }}" data-toggle-url="{% url 'dash_toggle' resource.key row.obj.pk col.name %}"></button>
+                            {% else %}{% if v %}<span class="dash-badge dash-badge--good">Yes</span>{% else %}<span class="dash-badge">No</span>{% endif %}{% endif %}
+                        {% elif col.kind == "number" %}
+                            {% if col.quick_edit %}<input class="dz-qnum" type="number" min="0" value="{{ v }}" data-set-url="{% url 'dash_set' resource.key row.obj.pk col.name %}" aria-label="{{ col.label }}">{% else %}{{ v }}{% endif %}
+                        {% elif col.kind == "stock" %}
+                            <span class="dz-stock {% if v == 0 %}dz-stock--out{% elif v.low %}dz-stock--low{% else %}dz-stock--ok{% endif %}">{% if v == 0 %}Sold out{% else %}{{ v }}{% endif %}</span>
+                        {% elif col.kind == "date" %}{% if v %}{{ v|date:"d M Y" }}{% else %}—{% endif %}
+                        {% else %}{{ v|default_if_none:"—" }}{% endif %}
+                    </td>
+                    {% endwith %}
+                    {% endfor %}
+                    <td>
+                        <div class="dz-rowact">
+                            {% if row.public %}<a href="{{ row.public }}" target="_blank" rel="noopener" title="View on the website" aria-label="View on the website"><i class="ri-external-link-line"></i></a>{% endif %}
+                            <a href="{{ row.edit_url }}" title="Edit" aria-label="Edit"><i class="ri-edit-2-line"></i></a>
+                            {% if resource.allow_delete %}<a href="{% url 'dash_delete' resource.key row.obj.pk %}" title="Delete" aria-label="Delete"><i class="ri-delete-bin-6-line"></i></a>{% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </form>
+
+    <div class="dash-pagination">
+        <span>Showing {{ page.start_index }}–{{ page.end_index }} of {{ page.paginator.count }}</span>
+        {% if page.paginator.num_pages > 1 %}
+        <div class="dz-pages">
+            {% if page.has_previous %}<a class="dz-btn dz-btn--sm" href="?{% if keep_qs %}{{ keep_qs }}&{% endif %}page={{ page.previous_page_number }}">Previous</a>{% endif %}
+            <span class="dz-btn dz-btn--sm dz-btn--ghost">Page {{ page.number }} / {{ page.paginator.num_pages }}</span>
+            {% if page.has_next %}<a class="dz-btn dz-btn--sm" href="?{% if keep_qs %}{{ keep_qs }}&{% endif %}page={{ page.next_page_number }}">Next</a>{% endif %}
+        </div>
+        {% endif %}
+    </div>
+    {% else %}
+    <div class="dash-empty">
+        <i class="{{ resource.icon }}" aria-hidden="true"></i>
+        {% if has_filters %}
+        <h3>Nothing matches</h3><p>Try a different search or clear the filters.</p>
+        <a class="dz-btn" href="{{ resource.list_url }}">Clear filters</a>
+        {% else %}
+        <h3>No {{ resource.plural|lower }} yet</h3><p>{{ resource.blurb }}</p>
+        {% if resource.allow_create %}<a class="dz-btn dz-btn--primary" href="{{ resource.new_url }}"><i class="ri-add-line"></i> Add the first {{ resource.singular }}</a>{% endif %}
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

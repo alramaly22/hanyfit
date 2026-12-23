@@ -1,0 +1,98 @@
+{% extends "supplements/base_supp.html" %}
+{% load static store_extras %}
+
+{% block title %}{{ product.name }}{% endblock %}
+{% block meta_description %}{{ product.short_description|default:product.name }} — buy online with delivery across Egypt.{% endblock %}
+{% block og_title %}{{ product.name }}{% endblock %}
+{% block og_image %}<meta property="og:image" content="{% if product.image_url|slice:':4' == 'http' %}{{ product.image_url }}{% else %}{{ SITE_URL }}{{ product.image_url }}{% endif %}">{% endblock %}
+
+{% block json_ld %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": {{ product.name|json_script_safe }},
+  "image": "{% if product.image_url|slice:':4' == 'http' %}{{ product.image_url }}{% else %}{{ SITE_URL }}{{ product.image_url }}{% endif %}",
+  "description": {{ product.short_description|default:product.name|json_script_safe }},
+  {% if product.brand %}"brand": {"@type": "Brand", "name": {{ product.brand.name|json_script_safe }}},{% endif %}
+  "offers": {
+    "@type": "Offer",
+    "priceCurrency": "EGP",
+    "price": "{{ product.price_from }}",
+    "availability": "{% if product.in_stock %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}",
+    "url": "{{ SITE_URL }}{{ product.get_absolute_url }}"
+  }
+}
+</script>
+{% endblock %}
+
+{% block supp_content %}
+<div class="sp-container sp-page" data-sp-product data-slug="{{ product.slug }}" data-name="{{ product.name }}">
+
+    <nav class="sp-crumbs" aria-label="Breadcrumb">
+        <a href="{% url 'index' %}">Home</a><span>/</span>
+        <a href="{% url 'supplements:home' %}">Supplements</a>
+        {% if primary_category %}<span>/</span><a href="{{ primary_category.get_absolute_url }}">{{ primary_category.name }}</a>{% endif %}
+        <span>/</span><b>{{ product.name }}</b>
+    </nav>
+
+    <div class="sp-pdp">
+        <div class="sp-gallery" data-sp-gallery>
+            <div class="sp-gallery__main">
+                <img src="{{ product.image_url }}" alt="{{ product.name }}" data-sp-gallery-main decoding="async">
+                {% if product.is_on_sale and product.discount_percent %}<span class="sp-pill sp-pill--sale sp-gallery__sale">-{{ product.discount_percent }}%</span>{% endif %}
+            </div>
+            {% if product.image_2_url %}
+            <div class="sp-gallery__thumbs">
+                <button type="button" class="is-on" data-sp-thumb="{{ product.image_url }}"><img src="{{ product.image_url }}" alt="" loading="lazy"></button>
+                <button type="button" data-sp-thumb="{{ product.image_2_url }}"><img src="{{ product.image_2_url }}" alt="" loading="lazy"></button>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="sp-info-col">
+            {% if product.brand %}<a class="sp-card__brand" href="{{ product.brand.get_absolute_url }}">{{ product.brand.name }}</a>{% endif %}
+            <h1 class="sp-pdp__title">{{ product.name }}</h1>
+            {% if product.short_description %}<p class="sp-lead">{{ product.short_description }}</p>{% endif %}
+
+            {% include "supplements/_picker.html" %}
+
+            <button type="button" class="sp-wishline" data-sp-wish="{{ product.slug }}"><i class="ri-heart-line" aria-hidden="true"></i> <span data-lang="spwishadd">Add to wishlist</span></button>
+
+            <ul class="sp-assure">
+                <li><i class="ri-shield-check-fill" aria-hidden="true"></i> <span data-lang="sptrust1">100% authentic</span></li>
+                <li><i class="ri-truck-fill" aria-hidden="true"></i> <span data-lang="sptrust2">Fast delivery</span></li>
+                <li><i class="ri-hand-coin-fill" aria-hidden="true"></i> <span data-lang="sptrust3">Secure online payment</span></li>
+            </ul>
+
+            {% if product.description %}
+            <details class="sp-acc" open><summary><span data-lang="spdesc">Description</span><i class="ri-arrow-down-s-line" aria-hidden="true"></i></summary><div class="sp-prose">{{ product.description|linebreaks }}</div></details>
+            {% endif %}
+            {% if product.how_to_use %}
+            <details class="sp-acc"><summary><span data-lang="sphow">How to use</span><i class="ri-arrow-down-s-line" aria-hidden="true"></i></summary><div class="sp-prose">{{ product.how_to_use|linebreaks }}</div></details>
+            {% endif %}
+            {% if product.ingredients %}
+            <details class="sp-acc"><summary><span data-lang="spingr">Supplement facts</span><i class="ri-arrow-down-s-line" aria-hidden="true"></i></summary><div class="sp-prose">{{ product.ingredients|linebreaks }}</div></details>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if related %}
+    <section class="sp-section">
+        <header class="sp-section__head"><h2 data-lang="sprelated">You may also like</h2></header>
+        <div class="sp-grid sp-grid--home">{% for product in related %}{% include "supplements/_product_card.html" %}{% endfor %}</div>
+    </section>
+    {% endif %}
+
+    <section class="sp-section" data-sp-recent hidden>
+        <header class="sp-section__head"><h2 data-lang="sprecent">Recently viewed</h2></header>
+        <div class="sp-grid sp-grid--home" data-sp-recent-grid></div>
+    </section>
+</div>
+
+{# Mobile sticky bar: price + the same submit as the form above. #}
+<div class="sp-sticky" data-sp-sticky hidden>
+    <strong data-sp-sticky-price></strong>
+    <button type="button" class="sp-btn" data-sp-sticky-add data-lang="spadd">Add To Cart</button>
+</div>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}{{ page_title|default:"HanyFit Sportswear" }}{% endblock %} | {% block title_suffix %}HanyFit Sportswear{% endblock %}</title>
+
+    <link rel="shortcut icon" href="{% static 'images/testo/logo.png' %}" type="image/x-icon">
+
+    <meta name="description"
+        content="{% block meta_description %}Premium gym wear by Coach Hany Masoud. Built for training, cut for the gym floor. Delivery across Egypt with cash on delivery or secure card payment.{% endblock %}">
+    <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{% block og_title %}{{ page_title|default:"HanyFit Sportswear" }}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Premium gym wear designed for champions.{% endblock %}">
+    {% block og_image %}
+    <meta property="og:image" content="{{ SITE_URL }}{% static 'images/testo/logo.png' %}">
+    {% endblock %}
+    <meta property="og:url" content="{{ SITE_URL }}{{ request.path }}">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}{{ page_title|default:"HanyFit Sportswear" }}{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}Premium gym wear designed for champions.{% endblock %}">
+
+    <link rel="canonical" href="{{ SITE_URL }}{{ request.path }}">
+
+    {% block json_ld %}
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ClothingStore",
+      "name": "HanyFit Sportswear",
+      "url": "{{ SITE_URL }}{% url 'store' %}",
+      "image": "{{ SITE_URL }}{% static 'images/testo/logo.png' %}",
+      "priceRange": "EGP",
+      "areaServed": ["Egypt", "Saudi Arabia"]
+    }
+    </script>
+    {% endblock %}
+
+    <!--=============== TRACKING (TikTok pixel) ===============-->
+    {% include "partials/tracking.html" %}
+
+    <!--=============== ICONS ===============-->
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    {% include "partials/fonts.html" %}
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.min.css">
+
+    <!--=============== CSS ===============-->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/master.css' %}">
+    <link rel="stylesheet" href="{% static 'css/store.css' %}">
+    <link rel="stylesheet" href="{% static 'css/site-header.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="{% block body_class %}shop-body{% endblock %}" data-currency="{{ currency_label }}">
+
+    {# Guarantees a CSRF token is available to fetch() on pages with no form. #}
+    <form id="csrf-holder" hidden>{% csrf_token %}</form>
+
+    <!--==================== HEADER ====================-->
+    {% block site_header %}{% include "partials/site_header.html" with shop_tools=True %}{% endblock %}
+
+    <!--==================== MESSAGES ====================-->
+    {% if messages %}
+    <div class="shop-flash" role="status" aria-live="polite">
+        {% for message in messages %}
+        <div class="shop-flash__item shop-flash__item--{{ message.tags|default:'info' }}">
+            <i class="ri-information-line" aria-hidden="true"></i>
+            <p>{{ message }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!--==================== MAIN ====================-->
+    <main class="main shop-main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!--==================== FOOTER ====================-->
+    <footer class="footer shop-footer" id="footer">
+
+        <div class="row">
+
+            <div class="col">
+                <a href="{% url 'index' %}#home">
+                    <img src="{% static 'images/testo/logo.png' %}" alt="HANY" class="logo">
+                </a>
+                <p data-lang="footerp">
+                    Coach Hany Masoud — Transforming bodies through expert coaching,
+                    smart nutrition, and real results.
+                </p>
+            </div>
+
+            <div class="col">
+                <h3 data-lang="footerh31">
+                    Main Menu
+                    <div class="underline"><span></span></div>
+                </h3>
+                <ul>
+                    <li><a data-lang="home" href="{% url 'index' %}#home">Home</a></li>
+                    <li><a data-lang="mealsnav" href="{% url 'meals:home' %}">HanyFit Meals</a></li>
+                    <li><a data-lang="supplementsnav" href="{% url 'supplements:home' %}">Supplements</a></li>
+                    <li><a data-lang="shopnav" href="{% url 'store' %}">Shop</a></li>
+                    <li><a data-lang="pricing" href="{% url 'index' %}#pricing">Pricing</a></li>
+                    <li><a data-lang="contact" href="{% url 'index' %}#footer">Contact</a></li>
+                </ul>
+            </div>
+
+            <div class="col">
+                <h3 data-lang="footerh32">
+                    Information
+                    <div class="underline"><span></span></div>
+                </h3>
+                <ul>
+                    <li><a data-lang="about" href="{% url 'about' %}">About</a></li>
+                    <li><a data-lang="accordion" href="{% url 'index' %}#accordion">FAQs</a></li>
+                    <li><a data-lang="shipping" href="{% url 'store' %}#shipping">Shipping &amp; returns</a></li>
+                    <li><a data-lang="contact" href="{% url 'about' %}#footer">Contact</a></li>
+                </ul>
+            </div>
+
+            <div class="col">
+                <h3 data-lang="footerh33">
+                    Social Media
+                    <div class="underline"><span></span></div>
+                </h3>
+                <div class="contact__social-links">
+                    <a href="https://www.instagram.com/hany.masoud43" target="_blank" rel="noopener"
+                        class="contact__social-link" aria-label="Instagram">
+                        <i class="ri-instagram-fill"></i>
+                    </a>
+                    <a href="https://snapchat.com/t/gi7bdu8B" target="_blank" rel="noopener"
+                        class="contact__social-link" aria-label="Snapchat">
+                        <i class="ri-snapchat-fill"></i>
+                    </a>
+                    <a href="https://www.facebook.com/share/1HWxu1CiKx/?mibextid=wwXIfr" target="_blank"
+                        rel="noopener" class="contact__social-link" aria-label="Facebook">
+                        <i class="ri-facebook-circle-fill"></i>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <p class="copyright">
+            Created By
+            <a href="https://wa.me/201012872008" class="moalramly">MOAlramaly</a>
+            © 2026 - All Rights Reserved
+        </p>
+
+    </footer>
+
+    <a href="https://wa.me/{{ WHATSAPP_NUMBER }}" class="whatsapp" target="_blank" rel="noopener"
+       aria-label="Chat on WhatsApp">
+        <i class="ri-whatsapp-fill"></i>
+    </a>
+
+    <!-- Toast host for cart feedback -->
+    <div class="shop-toast-host" id="toast-host" aria-live="polite" aria-atomic="true"></div>
+
+    <!--========== SCRIPTS ==========-->
+    {# Nav + language switching. main.js is deliberately not loaded here: it #}
+    {# drives a full-screen intro loader that would delay the product pages, #}
+    {# and its animation dependencies are not needed by the store.           #}
+    <script src="{% static 'js/nav.js' %}"></script>
+    <script src="{% static 'js/site-header.js' %}" defer></script>
+    <script src="{% static 'js/language.js' %}"></script>
+    <script src="{% static 'js/store.js' %}"></script>
+
+    {% block extra_scripts %}{% endblock %}
+
+</body>
+
+</html>

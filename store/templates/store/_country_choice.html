@@ -1,0 +1,20 @@
+{# Big two-way delivery-country choice. Posts to set_country (store/geo.py) so prices, #}
+{# currency, shipping fee and the governorate/region list all follow the choice.      #}
+<form action="{% url 'set_country' %}" method="post" class="co-country" aria-label="Delivery country">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.path }}">
+    <p class="co-country__title" data-lang="chooseCountry">Where should we deliver?</p>
+    <div class="co-country__choices">
+        {% for code, config in store_countries %}
+        <button type="submit" name="country" value="{{ code }}"
+                class="co-country__btn{% if code == store_country %} is-on{% endif %}"
+                {% if code == store_country %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}>
+            <span class="co-country__flag" aria-hidden="true">{% if code == "EG" %}🇪🇬{% elif code == "SA" %}🇸🇦{% endif %}</span>
+            <span class="co-country__name">
+                {% if code == "EG" %}<span data-lang="countryEG">Egypt</span>{% elif code == "SA" %}<span data-lang="countrySA">Saudi Arabia</span>{% else %}{{ config.label }}{% endif %}
+            </span>
+            <small>{{ config.currency }}</small>
+        </button>
+        {% endfor %}
+    </div>
+</form>

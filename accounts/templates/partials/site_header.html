@@ -1,0 +1,115 @@
+{% load static %}
+{% comment %}
+    The ONE site header, used on every public page.
+
+    Optional variables (pass with `{% include ... with x=y %}`):
+      variant    "light" for the white supplements store, anything else = dark
+      shop_tools True to show the bag button and the delivery-country picker
+{% endcomment %}
+{% with page=request.resolver_match.url_name %}
+<header class="header{% if variant == 'light' %} header--light{% endif %}" id="header">
+    <nav class="nav container" aria-label="Main">
+
+        <a href="{% url 'index' %}" class="logo" aria-label="Hanyfit home">
+            <img src="{% static 'images/testo/logo.png' %}" alt="" width="44" height="44"
+                 decoding="async" onerror="this.remove()">
+            <span class="logo__wordmark">HANY<b>FIT</b></span>
+        </a>
+
+        <div class="nav__menu" id="nav-menu">
+
+            <button type="button" class="nav__close" id="nav-close" aria-label="Close menu">
+                <i class="ri-close-line" aria-hidden="true"></i>
+            </button>
+
+            <ul class="nav__list">
+                <li class="nav__item">
+                    <a href="{% url 'index' %}#home" class="nav__link{% if page == 'index' %} is-current{% endif %}" data-lang="home">Home</a>
+                </li>
+                <li class="nav__item nav__item--meals">
+                    <a href="{% url 'meals:home' %}" class="nav__link nav__link--meals">
+                        <i class="ri-restaurant-2-fill" aria-hidden="true"></i>
+                        <span data-lang="mealsnav">HanyFit Meals</span>
+                    </a>
+                </li>
+                <li class="nav__item nav__item--supplements">
+                    <a href="{% url 'supplements:home' %}" class="nav__link nav__link--meals">
+                        <i class="ri-flask-fill" aria-hidden="true"></i>
+                        <span data-lang="supplementsnav">Supplements</span>
+                    </a>
+                </li>
+                <li class="nav__item">
+                    <a href="{% if page == 'index' %}#about{% else %}{% url 'about' %}{% endif %}" class="nav__link{% if page == 'about' %} is-current{% endif %}" data-lang="about">About</a>
+                </li>
+                {% if page == 'index' %}
+                <li class="nav__item">
+                    <a href="#tranding" class="nav__link" data-lang="transformation">Transformation</a>
+                </li>
+                {% endif %}
+                <li class="nav__item">
+                    <a href="{% if page == 'index' %}#pricing{% else %}{% url 'pricing' %}{% endif %}" class="nav__link{% if page == 'pricing' %} is-current{% endif %}" data-lang="pricing">Pricing</a>
+                </li>
+                <li class="nav__item">
+                    <a href="{% url 'store' %}" class="nav__link{% if page == 'store' %} is-current{% endif %}" data-lang="shopnav">Shop</a>
+                </li>
+                <li class="nav__item nav__item--books">
+                    <a href="{% url 'book' %}" class="nav__link nav__link--books">
+                        <i class="ri-book-open-fill" aria-hidden="true"></i>
+                        <span data-lang="booksnav">Books</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="nav__social">
+                <a href="https://www.facebook.com/share/1HWxu1CiKx/?mibextid=wwXIfr" target="_blank" rel="noopener"
+                   class="nav__social-link" aria-label="Facebook"><i class="ri-facebook-circle-fill"></i></a>
+                <a href="https://www.instagram.com/hany.masoud43" target="_blank" rel="noopener"
+                   class="nav__social-link" aria-label="Instagram"><i class="ri-instagram-fill"></i></a>
+                <a href="https://snapchat.com/t/gi7bdu8B" target="_blank" rel="noopener"
+                   class="nav__social-link" aria-label="Snapchat"><i class="ri-snapchat-fill"></i></a>
+            </div>
+        </div>
+
+        <div class="nav__buttons">
+            {% if shop_tools %}
+            <a href="{% url 'cart' %}" class="shop-bag-button" id="bag-button" aria-label="Your bag">
+                <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>
+                <span class="shop-bag-count {% if not cart_count %}is-empty{% endif %}" id="bag-count"
+                      data-count="{{ cart_count|default:0 }}">{{ cart_count|default:0 }}</span>
+            </a>
+
+            {# Delivery-country switcher: posts to the server (store/geo.py) so every price #}
+            {# on every page follows the same session value the backend uses at checkout.  #}
+            <form action="{% url 'set_country' %}" method="post" class="hdr-country">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <span class="hdr-country__label" aria-hidden="true">
+                    {% for code, config in store_countries %}{% if code == store_country %}{% if code == "EG" %}🇪🇬{% elif code == "SA" %}🇸🇦{% endif %} {{ config.currency }}{% endif %}{% endfor %}
+                </span>
+                <select name="country" id="country-selector" aria-label="Delivery country"
+                        onchange="this.form.submit()">
+                    {% for code, config in store_countries %}
+                    <option value="{{ code }}" {% if code == store_country %}selected{% endif %}>
+                        {% if code == "EG" %}🇪🇬{% elif code == "SA" %}🇸🇦{% endif %} {{ config.label }} — {{ config.currency }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </form>
+            {% endif %}
+
+            <label class="hdr-lang">
+                <select id="language-selector" aria-label="Language">
+                    <option value="en" selected>EN</option>
+                    <option value="ar">AR</option>
+                </select>
+            </label>
+
+            <button type="button" class="nav__toggle" id="nav-toggle" aria-label="Open menu"
+                    aria-controls="nav-menu" aria-expanded="false">
+                <i class="ri-menu-3-line" aria-hidden="true"></i>
+            </button>
+        </div>
+
+    </nav>
+</header>
+{% endwith %}

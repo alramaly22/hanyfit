@@ -1,0 +1,68 @@
+{% extends "dashboard/base.html" %}
+
+{% block content %}
+<div class="dz-pagehead">
+    <div>
+        <h2>{% if instance %}Edit {{ resource.singular }}{% else %}New {{ resource.singular }}{% endif %}</h2>
+        {% if instance %}<p>{{ instance }}</p>{% endif %}
+    </div>
+    <div class="dz-pagehead__actions">
+        {% if public %}<a class="dz-btn dz-btn--ghost" href="{{ public }}" target="_blank" rel="noopener"><i class="ri-external-link-line" aria-hidden="true"></i> View on the website</a>{% endif %}
+        <a class="dz-btn" href="{{ resource.list_url }}"><i class="ri-arrow-left-line" aria-hidden="true"></i> Back to {{ resource.plural|lower }}</a>
+    </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" data-guard novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="dz-formerrors">{{ form.non_field_errors }}</div>{% endif %}
+
+    <div class="dz-formgrid">
+        <div>
+            {% for section in sections %}
+            <section class="dz-section">
+                <h3>{{ section.title }}</h3>
+                {% if section.help %}<p class="dz-help">{{ section.help }}</p>{% endif %}
+                <div class="dz-fields">
+                    {% for field in section.fields %}
+                    {% include "dashboard/_field.html" %}
+                    {% endfor %}
+                </div>
+            </section>
+            {% endfor %}
+
+            {% for inline, formset in formsets %}
+            <section class="dz-section" data-formset="{{ formset.prefix }}">
+                <h3>{{ inline.title }}</h3>
+                {% if inline.help %}<p class="dz-help">{{ inline.help }}</p>{% endif %}
+                {{ formset.management_form }}
+                {% if formset.non_form_errors %}<div class="dz-formerrors">{{ formset.non_form_errors }}</div>{% endif %}
+                <div class="dz-inline-scroll">
+                <table class="dz-inline-table">
+                    <thead>
+                        <tr>
+                            {% for f in formset.empty_form.visible_fields %}{% if f.name != "DELETE" %}<th>{{ f.label }}</th>{% endif %}{% endfor %}
+                            <th aria-label="Remove"><i class="ri-delete-bin-line" aria-hidden="true"></i></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in formset %}{% include "dashboard/_inline_row.html" with f=f %}{% endfor %}
+                    </tbody>
+                    <template>{% include "dashboard/_inline_row.html" with f=formset.empty_form %}</template>
+                </table>
+                </div>
+                <button type="button" class="dz-btn dz-btn--sm dz-btn--ghost dz-addrow" data-add-row><i class="ri-add-line" aria-hidden="true"></i> Add another row</button>
+            </section>
+            {% endfor %}
+        </div>
+
+        <aside class="dz-sticky">
+            <section class="dz-section dz-actions">
+                <button type="submit" name="_after" value="list" class="dz-btn dz-btn--primary"><i class="ri-save-3-line" aria-hidden="true"></i> Save</button>
+                <button type="submit" name="_after" value="continue" class="dz-btn dz-btn--ghost">Save and keep editing</button>
+                {% if not instance and resource.allow_create %}<button type="submit" name="_after" value="another" class="dz-btn dz-btn--ghost">Save and add another</button>{% endif %}
+                {% if instance and resource.allow_delete %}<a class="dz-btn dz-btn--danger" href="{% url 'dash_delete' resource.key instance.pk %}"><i class="ri-delete-bin-line" aria-hidden="true"></i> Delete</a>{% endif %}
+            </section>
+        </aside>
+    </div>
+</form>
+{% endblock %}

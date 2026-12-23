@@ -1,0 +1,37 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="dz-pagehead">
+    <div>
+        <h2>Team &amp; access</h2>
+        <p>Give someone a login that opens only the sections you choose. Only you (the owner) can see this page.</p>
+    </div>
+    <div class="dz-pagehead__actions">
+        <a class="dz-btn dz-btn--primary" href="{% url 'dash_team_new' %}"><i class="ri-user-add-line" aria-hidden="true"></i> New user</a>
+    </div>
+</div>
+<div class="dash-panel">
+    {% if rows %}
+    <div class="dz-inline-scroll">
+    <table class="dash-table">
+        <thead><tr><th>User</th><th>Can open</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for r in rows %}
+        <tr>
+            <td><b>{{ r.user.username }}</b>{% if r.user.email %}<br><small style="color:var(--dash-muted)">{{ r.user.email }}</small>{% endif %}</td>
+            <td>{{ r.sections|join:", " }}</td>
+            <td>{% if r.user.is_active %}Active{% else %}Disabled{% endif %}</td>
+            <td><a class="dz-btn" href="{% url 'dash_team_edit' r.user.pk %}">Edit</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <div class="dash-empty">
+        <i class="ri-team-line" aria-hidden="true"></i>
+        <h3>No team members yet</h3>
+        <p>Create a user and tick what they are allowed to open.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

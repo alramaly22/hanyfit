@@ -1,0 +1,60 @@
+{% load store_extras %}
+{% with variant=product.default_variant %}
+<article class="sp-card{% if not product.in_stock %} is-soldout{% endif %}" data-sp-card data-slug="{{ product.slug }}">
+    <div class="sp-card__media">
+        <a href="{{ product.get_absolute_url }}" class="sp-card__img" tabindex="-1" aria-hidden="true">
+            <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy" decoding="async">
+            {% if product.image_2_url %}<img class="sp-card__img2" src="{{ product.image_2_url }}" alt="" loading="lazy" decoding="async">{% endif %}
+        </a>
+        <div class="sp-card__badges">
+            {% if product.is_on_sale and product.discount_percent %}<span class="sp-pill sp-pill--sale">-{{ product.discount_percent }}%</span>{% endif %}
+            {% if product.is_new %}<span class="sp-pill sp-pill--new" data-lang="spnew">New</span>{% endif %}
+            {% if product.is_best_seller %}<span class="sp-pill sp-pill--hot"><i class="ri-fire-fill" aria-hidden="true"></i></span>{% endif %}
+        </div>
+        <div class="sp-card__tools">
+            <button type="button" class="sp-tool" data-sp-wish="{{ product.slug }}" aria-label="Add to wishlist"><i class="ri-heart-line" aria-hidden="true"></i></button>
+            <button type="button" class="sp-tool" data-sp-quick="{{ product.slug }}" aria-label="Quick view"><i class="ri-eye-line" aria-hidden="true"></i></button>
+        </div>
+    </div>
+
+    <div class="sp-card__body">
+        {% if product.brand %}<a class="sp-card__brand" href="{{ product.brand.get_absolute_url }}">{{ product.brand.name }}</a>{% endif %}
+        <h3 class="sp-card__name"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+        {% with flavors=product.flavors sizes=product.sizes %}
+        {% if flavors or sizes %}
+        <p class="sp-card__meta">
+            {% if flavors %}{{ flavors|length }} <span data-lang="spflavors">flavors</span>{% endif %}{% if flavors and sizes %} · {% endif %}{% if sizes %}{{ sizes|join:" / " }}{% endif %}
+        </p>
+        {% endif %}
+        {% endwith %}
+
+        <div class="sp-card__price">
+            {% if product.in_stock %}
+                <strong>{% if product.has_price_range %}<small data-lang="spfrom">From</small> {% endif %}{{ product|price_from_for:store_country|money:currency_label }}</strong>
+                {% if product.compare_price_for_display %}<s>{{ product|compare_display_for:store_country|money:currency_label }}</s>{% endif %}
+            {% else %}
+                <strong class="is-muted" data-lang="spsold">Sold out</strong>
+            {% endif %}
+        </div>
+
+        {% if product.in_stock %}
+            {% if product.needs_choice %}
+            <a class="sp-btn sp-btn--block" href="{{ product.get_absolute_url }}" data-sp-quick="{{ product.slug }}" data-lang="spselect">Select options</a>
+            {% else %}
+            <form class="sp-buy" method="post" action="{% url 'supplements:cart_add' %}" data-sp-buy>
+                {% csrf_token %}
+                <input type="hidden" name="variant" value="{{ variant.pk }}">
+                <div class="sp-buy__stepper" data-sp-stepper data-max="{{ variant.stock }}">
+                    <button type="button" data-step="down" aria-label="Decrease">-</button>
+                    <input type="number" name="quantity" value="1" min="1" max="{{ variant.stock }}" aria-label="Quantity">
+                    <button type="button" data-step="up" aria-label="Increase">+</button>
+                </div>
+                <button type="submit" class="sp-buy__add" data-lang="spadd">Add To Cart</button>
+            </form>
+            {% endif %}
+        {% else %}
+            <span class="sp-btn sp-btn--block is-disabled" data-lang="spsold">Sold out</span>
+        {% endif %}
+    </div>
+</article>
+{% endwith %}

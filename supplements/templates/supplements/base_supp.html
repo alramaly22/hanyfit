@@ -1,0 +1,148 @@
+{% extends "store/base_store.html" %}
+{% load static store_extras %}
+
+{% block title %}{{ page_title|default:"HanyFit Supplements" }}{% endblock %}
+{% block title_suffix %}HanyFit Supplements{% endblock %}
+{% block meta_description %}Authentic protein, creatine and sports supplements delivered across Egypt. Secure online payment. No account needed.{% endblock %}
+{% block og_description %}Authentic protein, creatine and sports supplements, delivered across Egypt.{% endblock %}
+{% block twitter_description %}Authentic protein, creatine and sports supplements, delivered across Egypt.{% endblock %}
+
+{% block json_ld %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Store",
+  "name": "HanyFit Supplements",
+  "url": "{{ SITE_URL }}{% url 'supplements:home' %}",
+  "image": "{{ SITE_URL }}{% static 'images/testo/logo.png' %}",
+  "priceRange": "EGP",
+  "areaServed": "Egypt"
+}
+</script>
+{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/supplements.css' %}">
+{% block supp_head %}{% endblock %}
+{% endblock %}
+
+{% block body_class %}shop-body shop-body--light{% endblock %}
+{% block site_header %}{% include "partials/site_header.html" with shop_tools=True variant="light" %}{% endblock %}
+
+{% block content %}
+<div class="sp" data-sp-root
+     data-suggest-url="{% url 'supplements:suggest' %}"
+     data-cards-url="{% url 'supplements:cards' %}"
+     data-add-url="{% url 'supplements:cart_add' %}"
+     data-currency="{{ currency_label }}">
+
+    {# ---------------- Category rail (desktop): icons only, like a dock ---------------- #}
+    <aside class="sp-rail" aria-label="Categories">
+        <button type="button" class="sp-rail__menu" data-sp-open-drawer aria-label="All categories">
+            <i class="ri-menu-line" aria-hidden="true"></i>
+        </button>
+        <a href="{% url 'supplements:deals' %}" class="sp-rail__link sp-rail__link--deal" title="Deals">
+            <i class="ri-percent-fill" aria-hidden="true"></i>
+        </a>
+        {% for c in nav_categories %}
+        <a href="{{ c.get_absolute_url }}" class="sp-rail__link" title="{{ c.name }}">
+            <i class="{{ c.icon }}" aria-hidden="true"></i>
+        </a>
+        {% endfor %}
+    </aside>
+
+    {# ---------------- Store bar ---------------- #}
+    <div class="sp-bar">
+        <div class="sp-container">
+            <div class="sp-bar__top">
+                <a class="sp-brandmark" href="{% url 'supplements:home' %}" aria-label="HanyFit Supplements">
+                    <i class="ri-flask-fill" aria-hidden="true"></i>
+                    <span><b>HANYFIT</b> <em>SUPPLEMENTS</em></span>
+                </a>
+
+                <form class="sp-search" action="{% url 'supplements:shop' %}" method="get" role="search" data-sp-search>
+                    <input type="search" name="q" value="{{ q|default:'' }}" autocomplete="off"
+                           placeholder="Search for products" aria-label="Search for products"
+                           data-sp-search-input data-lang-placeholder="searchph">
+                    <button type="submit" aria-label="Search"><i class="ri-search-line" aria-hidden="true"></i></button>
+                    <div class="sp-suggest" data-sp-suggest hidden></div>
+                </form>
+
+                <a class="sp-info" href="https://wa.me/{{ WHATSAPP_NUMBER }}" target="_blank" rel="noopener">
+                    <i class="ri-whatsapp-fill" aria-hidden="true"></i>
+                    <span><b data-lang="spcontact">Contact Us</b><small>+{{ WHATSAPP_NUMBER }}</small></span>
+                </a>
+                <div class="sp-info sp-info--static">
+                    <i class="ri-truck-line" aria-hidden="true"></i>
+                    <span><b data-lang="spshipping">Fast Shipping</b><small data-lang="spshipping2">All-Over Egypt</small></span>
+                </div>
+            </div>
+
+            <nav class="sp-bar__nav" aria-label="Store">
+                <button type="button" class="sp-allcats" data-sp-open-drawer>
+                    <i class="ri-menu-line" aria-hidden="true"></i>
+                    <span data-lang="spallcats">All Categories</span>
+                </button>
+                <ul class="sp-links">
+                    <li><a href="{% url 'supplements:deals' %}" class="sp-links__deal"><i class="ri-percent-fill" aria-hidden="true"></i> <span data-lang="spdeals">Promotions</span></a></li>
+                    <li><a href="{% url 'supplements:shop' %}" data-lang="spshop">Shop</a></li>
+                    <li><a href="{% url 'supplements:brands' %}" data-lang="spbrands">Brands</a></li>
+                    <li><a href="{% url 'supplements:track' %}" data-lang="sptrack">Track order</a></li>
+                </ul>
+                <div class="sp-bar__tools">
+                    <a class="sp-wish" href="{% url 'supplements:wishlist' %}" aria-label="Wishlist">
+                        <i class="ri-heart-line" aria-hidden="true"></i>
+                        <span class="sp-badge" data-sp-wish-count>0</span>
+                    </a>
+                    {# The bag with its running total beside it. #}
+                    <a class="sp-cart" href="{% url 'cart' %}" aria-label="Your bag">
+                        <span class="sp-cart__icon">
+                            <i class="ri-shopping-cart-2-line" aria-hidden="true"></i>
+                            <span class="sp-badge" data-sp-cart-count>{{ cart_count|default:0 }}</span>
+                        </span>
+                        <span class="sp-cart__total" data-sp-cart-total>{{ cart.subtotal|money:currency_label }}</span>
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    {# ---------------- Categories drawer ---------------- #}
+    <div class="sp-overlay" data-sp-overlay hidden></div>
+    <aside class="sp-drawer" data-sp-drawer aria-hidden="true" aria-label="All categories">
+        <div class="sp-drawer__head">
+            <button type="button" class="sp-allcats sp-allcats--wide" data-sp-close-drawer>
+                <i class="ri-close-line" aria-hidden="true"></i>
+                <span data-lang="spallcats">All Categories</span>
+            </button>
+        </div>
+        <ul class="sp-drawer__list">
+            <li><a href="{% url 'supplements:deals' %}" class="is-deal"><i class="ri-percent-fill" aria-hidden="true"></i><span data-lang="spdeals">Deals</span></a></li>
+            {% for c in nav_categories %}
+            <li>
+                <a href="{{ c.get_absolute_url }}">
+                    <i class="{{ c.icon }}" aria-hidden="true"></i>
+                    <span>{{ c.name }}</span>
+                    <small>{{ c.product_count }}</small>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+    </aside>
+
+    {% block supp_content %}{% endblock %}
+
+    {# ---------------- Quick view modal ---------------- #}
+    <div class="sp-modal" data-sp-modal hidden role="dialog" aria-modal="true" aria-label="Quick view">
+        <div class="sp-modal__box">
+            <button type="button" class="sp-modal__close" data-sp-modal-close aria-label="Close"><i class="ri-close-line" aria-hidden="true"></i></button>
+            <div data-sp-modal-body></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/supplements.js' %}"></script>
+{% block supp_scripts %}{% endblock %}
+{% endblock %}

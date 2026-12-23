@@ -1,0 +1,16 @@
+{% extends "supplements/base_supp.html" %}
+{% block title %}Wishlist{% endblock %}
+{% block robots %}noindex, follow{% endblock %}
+{% block supp_content %}
+<div class="sp-container sp-page">
+    <nav class="sp-crumbs"><a href="{% url 'index' %}">Home</a><span>/</span><a href="{% url 'supplements:home' %}">Supplements</a><span>/</span><b data-lang="spwish">Wishlist</b></nav>
+    <h1 class="sp-title" data-lang="spwish">Wishlist</h1>
+    <p class="sp-lead" data-lang="spwishnote">Saved on this device — no account needed.</p>
+    <div class="sp-grid" data-sp-wishlist-grid></div>
+    <div class="sp-empty" data-sp-wishlist-empty hidden>
+        <i class="ri-heart-line" aria-hidden="true"></i>
+        <h2 data-lang="spwishempty">Nothing saved yet</h2>
+        <a class="sp-btn" href="{% url 'supplements:shop' %}" data-lang="sphero3">Shop all</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "supplements/base_supp.html" %}
+{% block title %}Brands{% endblock %}
+{% block supp_content %}
+<div class="sp-container sp-page">
+    <nav class="sp-crumbs"><a href="{% url 'index' %}">Home</a><span>/</span><a href="{% url 'supplements:home' %}">Supplements</a><span>/</span><b data-lang="spbrands">Brands</b></nav>
+    <h1 class="sp-title" data-lang="spbrands">Brands</h1>
+    <div class="sp-brandgrid">
+        {% for b in brands %}
+        <a class="sp-brandcard" href="{{ b.get_absolute_url }}">
+            {% if b.logo_url %}<img src="{{ b.logo_url }}" alt="{{ b.name }}" loading="lazy">{% else %}<b>{{ b.name }}</b>{% endif %}
+            <small>{{ b.n }}</small>
+        </a>
+        {% empty %}<p class="sp-lead">No brands yet.</p>{% endfor %}
+    </div>
+</div>
+{% endblock %}

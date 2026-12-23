@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 420" role="img" aria-label="Multivitamin">
+<defs><linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="#8a5a00"/><stop offset=".5" stop-color="#f0b429"/><stop offset="1" stop-color="#8a5a00"/></linearGradient>
+<radialGradient id="g" cx=".5" cy=".9" r=".6"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="180.0" cy="386" rx="95" ry="14" fill="url(#g)"/>
+<rect x="138" y="40" width="84" height="46" rx="10" fill="#161616" stroke="#3a3a3a"/>
+<path d="M126 86h108l16 36v200q0 36-36 36H146q-36 0-36-36V122z" fill="url(#b)"/>
+<rect x="128" y="160" width="104" height="130" rx="10" fill="#0d0d0d" opacity=".92"/>
+<text x="180.0" y="212" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-size="20" font-weight="900" fill="#ff9b52">MULTI</text>
+<text x="180.0" y="238" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" letter-spacing="2" fill="#f5d2b8">VITAMIN</text>
+<text x="180.0" y="270" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#b6a79d">SAMPLE IMAGE</text>
+</svg>

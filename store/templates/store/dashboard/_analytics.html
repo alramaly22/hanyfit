@@ -1,0 +1,56 @@
+{% load store_extras %}
+<div class="dash-panel" id="analytics">
+    <div class="dash-panel__head"><h2>Website visitors</h2></div>
+    <div class="dash-grid">
+        {% for p in analytics.periods %}
+        <div class="dash-card dash-card--accent">
+            <div class="dash-card__label">{{ p.label }}</div>
+            <div class="dash-card__value">{{ p.v }}</div>
+            <div class="dash-card__sub"><span>Page views</span>: <span>{{ p.p }}</span></div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="dash-panel">
+    <div class="dash-panel__head">
+        <h2>Analytics</h2>
+        <div class="dash-filters">
+            {% for k, label in analytics.ranges %}<a href="?range={{ k }}#analytics-detail" class="dash-btn {% if analytics.key == k %}dash-btn--primary{% endif %}">{{ label }}</a>{% endfor %}
+        </div>
+    </div>
+    <div class="dash-grid" id="analytics-detail">
+        {% for c in analytics.cards %}
+        <div class="dash-card">
+            <div class="dash-card__label"><i class="{{ c.icon }}"></i> <span>{{ c.label }}</span></div>
+            <div class="dash-card__value">{{ c.value }}</div>
+            {% if c.change is not None %}<div class="dash-card__sub" style="color:var({% if c.change < 0 %}--dash-danger{% else %}--dash-success{% endif %})"><bdi dir="ltr">{% if c.change > 0 %}+{% endif %}{{ c.change }}%</bdi> <span>vs previous period</span></div>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="dash-card">
+            <div class="dash-card__label"><i class="ri-money-dollar-circle-line"></i> <span>Revenue</span></div>
+            <div class="dash-card__value">{% for r in analytics.revenue %}<div>{{ r.total|money:r.currency }}</div>{% empty %}—{% endfor %}</div>
+        </div>
+    </div>
+    <div class="dash-two-col" style="margin-top:1rem">
+        <div><p class="dash-card__sub">Visitors over time</p><canvas id="visitorsChart" height="150"></canvas></div>
+        <div><p class="dash-card__sub">Sales over time</p><canvas id="salesChart" height="150"></canvas></div>
+    </div>
+</div>
+
+<div class="dash-panel">
+    <div class="dash-panel__head"><h2>Products sold</h2></div>
+    {% if analytics.products %}
+    <div style="overflow-x:auto">
+        <table class="dash-table">
+            <thead><tr><th>Product</th><th>Shop</th><th>Units sold</th><th>Sales before discounts</th></tr></thead>
+            <tbody>
+                {% for p in analytics.products %}
+                <tr><td data-no-i18n>{{ p.product_name }}</td><td>{{ p.shop }}</td><td>{{ p.units }}</td><td>{{ p.total|money:p.order__currency }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}<div class="dash-empty" style="padding:1.5rem"><p>No paid orders yet.</p></div>{% endif %}
+</div>
+{{ analytics.chart|json_script:"analytics-data" }}

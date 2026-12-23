@@ -1,0 +1,10 @@
+{# Visible FAQ + matching FAQPage structured data. Needs `faqs` and `faq_jsonld` in context. #}
+<section class="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title" class="faq__title">Questions, answered</h2>
+    <div class="faq__list">
+        {% for q, a in faqs %}
+        <details class="faq__item"><summary>{{ q }}</summary><p>{{ a }}</p></details>
+        {% endfor %}
+    </div>
+</section>
+<script type="application/ld+json">{{ faq_jsonld|safe }}</script>

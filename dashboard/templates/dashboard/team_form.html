@@ -1,0 +1,21 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<div class="dz-pagehead">
+    <div><h2>{% if member %}Edit {{ member.username }}{% else %}New user{% endif %}</h2>
+    <p>This person can only open the sections you tick. They can never see this Team page or create other users.</p></div>
+    <div class="dz-pagehead__actions"><a class="dz-btn" href="{% url 'dash_team' %}">Back</a></div>
+</div>
+<form method="post" class="dash-panel" style="padding:1.2rem;display:grid;gap:1rem;max-width:720px" autocomplete="off">
+    {% csrf_token %}
+    {% for field in form %}{% include "dashboard/_field.html" %}{% endfor %}
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <button class="dz-btn dz-btn--primary" type="submit">Save</button>
+    </div>
+</form>
+{% if member %}
+<form method="post" action="{% url 'dash_team_delete' member.pk %}" style="margin-top:1rem" onsubmit="return confirm('Remove this user for good?')">
+    {% csrf_token %}
+    <button class="dz-btn dz-btn--danger" type="submit"><i class="ri-delete-bin-line" aria-hidden="true"></i> Remove user</button>
+</form>
+{% endif %}
+{% endblock %}
