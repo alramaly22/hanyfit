@@ -224,13 +224,23 @@ class CountryCheckoutTests(FawaterkCheckoutMixin, TestCase):
         order = Order.objects.get()
         self.assertEqual(order.country, "SA")
         self.assertEqual(order.currency, "SAR")
-        self.assertEqual(order.shipping_cost, Decimal("50.00"))
+        self.assertEqual(order.shipping_cost, Decimal("0.00"))
         # 2 x 100.00 EGP -> SAR at the configured rate, exactly, using Decimal.
         expected_subtotal = (Decimal("100.00") * Decimal("0.078")).quantize(Decimal("0.01")) * 2
         self.assertEqual(order.subtotal, expected_subtotal)
         self.assertEqual(order.subtotal + order.shipping_cost, order.total_price)
         # No float ever touches this: everything above is Decimal arithmetic.
         self.assertIsInstance(order.subtotal, Decimal)
+
+    def test_clothing_only_ships_free_in_saudi_but_not_egypt(self):
+        from store.pricing import shipping_for
+
+        self.assertEqual(shipping_for(100, "SA", {"apparel"}), Decimal("0.00"))
+        self.assertEqual(shipping_for(100, "SA", {"supplement"}), Decimal("50.00"))
+        self.assertEqual(shipping_for(100, "SA", {"apparel", "supplement"}), Decimal("50.00"))
+        with self.settings(STORE_SHIPPING_FEE="120"):
+            self.assertEqual(shipping_for(100, "EG", {"apparel"}), Decimal("120.00"))
+            self.assertEqual(shipping_for(100, "EG", {"supplement"}), Decimal("120.00"))
 
     def test_an_egyptian_governorate_is_rejected_for_a_saudi_order(self):
         """A crafted POST cannot pair an Egyptian governorate with a Saudi order."""

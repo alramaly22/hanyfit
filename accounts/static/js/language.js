@@ -42,6 +42,10 @@ let lang = {
         tierunit_egp: "جنيه",
         tierunit_sar: "ريال",
         tierbest: "🔥 الأفضل قيمة",
+        tierbonus2: "+ شهر مجانًا",
+        tiertotal2: "ادفع شهرين واتمرن ٣ شهور",
+        tierbonus3: "+ شهرين مجانًا",
+        tiertotal3: "ادفع ٣ شهور واتمرن ٥ شهور",
         tieradvsub: "باقة المتقدمين",
         tieradvp1: "شهر",
         tieradvp2: "٣ شهور",
@@ -77,9 +81,9 @@ let lang = {
         pricingpackage3: "3 أشهر / 3,999 جنيه 🔥 الأفضل قيمة",
 
         // 🟢 PRICING (خارج مصر -- بالريال السعودي)
-        pricingpackage1_intl: "شهر واحد / 199 ريال",
-        pricingpackage2_intl: "شهران / 299 ريال ⭐",
-        pricingpackage3_intl: "3 أشهر / 399 ريال 🔥 الأفضل قيمة",
+        pricingpackage1_intl: "شهر واحد / 299 ريال",
+        pricingpackage2_intl: "شهران / 549 ريال ⭐",
+        pricingpackage3_intl: "3 أشهر / 799 ريال 🔥 الأفضل قيمة",
 
         // 🟢 CALCULATOR PRICE (Protein / Calories tools, index page)
         calcPriceEGP: "199 جنيه",
@@ -366,6 +370,7 @@ let lang = {
         shopfollow: "تابعنا للإصدار الجديد",
 
         shipping1t: "التوصيل من ٢ إلى ٥ أيام",
+        shipsafree: "توصيل الملابس مجاني في كل السعودية 🚚",
         shipping1b: "سعر ثابت لكل مصر، ومجاني عند تجاوز الحد الأدنى.",
 
         shipping2t: "غير متأكد من المقاس؟",
@@ -648,6 +653,10 @@ let lang = {
         tierunit_egp: "EGP",
         tierunit_sar: "SAR",
         tierbest: "🔥 Best Value",
+        tierbonus2: "+1 MONTH FREE",
+        tiertotal2: "Pay for 2, train for 3 months",
+        tierbonus3: "+2 MONTHS FREE",
+        tiertotal3: "Pay for 3, train for 5 months",
         tieradvsub: "Advanced package",
         tieradvp1: "1 month",
         tieradvp2: "3 months",
@@ -687,9 +696,9 @@ let lang = {
         pricingpackage3: "3 Months / 3,999 EGP 🔥 Best Value",
 
         // 🟢 PRICING (outside Egypt -- Saudi Riyal)
-        pricingpackage1_intl: "1 Month / 199 SAR",
-        pricingpackage2_intl: "2 Months / 299 SAR ⭐",
-        pricingpackage3_intl: "3 Months / 399 SAR 🔥 Best Value",
+        pricingpackage1_intl: "1 Month / 299 SAR",
+        pricingpackage2_intl: "2 Months / 549 SAR ⭐",
+        pricingpackage3_intl: "3 Months / 799 SAR 🔥 Best Value",
 
         // 🟢 CALCULATOR PRICE (Protein / Calories tools, index page)
         calcPriceEGP: "199 EGP",
@@ -992,6 +1001,7 @@ let lang = {
         shopfollow: "Follow for the drop",
 
         shipping1t: "Delivery in 2 to 5 days",
+        shipsafree: "Free delivery on clothing anywhere in Saudi Arabia 🚚",
         shipping1b: "Flat rate anywhere in Egypt, and free once your order passes the threshold.",
 
         shipping2t: "Not sure on size?",

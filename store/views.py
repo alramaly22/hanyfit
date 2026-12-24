@@ -606,7 +606,7 @@ def _place_order(request, cart, form):
 
             meal_subtotal = to_money(sum((line.line_total for line in meal_lines), ZERO))
             subtotal = to_money(sum(line.line_total for line in lines))
-            shipping = shipping_for(subtotal, cart.country)
+            shipping = shipping_for(subtotal, cart.country, {line.kind for line in lines})
 
             coupon = None
             discount_amount = ZERO

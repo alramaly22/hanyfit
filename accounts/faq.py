@@ -11,7 +11,7 @@ import json
 
 APPAREL_FAQ = [
     ("How long does delivery take?",
-     "Gym wear arrives in 2 to 5 days, tracked from our door to yours. Delivery is a flat rate, and free once your order passes the free-shipping amount shown in the shop."),
+     "Gym wear arrives in 2 to 5 days, tracked from our door to yours. Delivery is a flat rate, and free once your order passes the free-shipping amount shown in the shop. Clothing ships free inside Saudi Arabia."),
     ("What if I order the wrong size?",
      "Wrong size is an easy fix. Keep it unworn with the tags on and we will exchange it within 14 days."),
     ("How do I choose my size?",

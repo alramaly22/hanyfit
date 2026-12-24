@@ -643,7 +643,9 @@ class Cart:
 
     @property
     def shipping(self):
-        return shipping_for(self.subtotal, self.country)
+        return shipping_for(
+            self.subtotal, self.country, {line.kind for line in self.lines}
+        )
 
     # -- coupon (HanyFit Meals only) -------------------------------------
 

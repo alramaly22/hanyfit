@@ -405,3 +405,18 @@ html[dir="rtl"] .tier__title {
 .tier__cta--alt .tier__cta-icon {
     background: #25d366;
 }
+
+/* Free-months offer (2 and 3 month packages) */
+.tier__bonus {
+    margin: 14px 0 4px;
+    padding: 12px 10px;
+    text-align: center;
+    background: #ffd83d;
+    color: #141414;
+    border: 2px dashed #141414;
+    border-radius: 10px;
+}
+.tier__bonus-icon { font-size: 1.6rem; line-height: 1; }
+.tier .tier__bonus p { margin: 0; color: #141414; }
+.tier .tier__bonus .tier__bonus-title { font-size: 1.55rem; font-weight: 900; line-height: 1.3; }
+.tier .tier__bonus .tier__bonus-total { font-size: .95rem; font-weight: 700; }

@@ -155,9 +155,9 @@ class CoachingPaymentLinkMapTests(TestCase):
         ("advanced_month_3", "EGP"): "https://app.fawaterk.com/pg/hany-m",
         ("advanced_month_1", "SAR"): "https://app.fawaterk.com/pg/hany-e",
         ("advanced_month_3", "SAR"): "https://app.fawaterk.com/pg/astroyd",
-        ("month_1", "SAR"): "https://app.fawaterk.com/paymentRequest/show/40529",
-        ("month_2", "SAR"): "https://app.fawaterk.com/pg/body-upgrade",
-        ("month_3", "SAR"): "https://app.fawaterk.com/pg/body-upgrade",
+        ("month_1", "SAR"): "https://wa.me/966568773276",
+        ("month_2", "SAR"): "https://wa.me/966568773276",
+        ("month_3", "SAR"): "https://wa.me/966568773276",
     }
 
     def test_exact_links(self):

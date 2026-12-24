@@ -236,6 +236,9 @@
             <div class="shop-assurance__item">
                 <i class="ri-truck-line" aria-hidden="true"></i>
                 <h3 data-lang="shipping1t">Delivery in 2 to 5 days</h3>
+                {% if store_country == "SA" %}
+                <p data-lang="shipsafree">Free delivery on clothing anywhere in Saudi Arabia.</p>
+                {% else %}
                 <p>
                     {% if free_shipping_threshold %}
                     Flat rate anywhere in {{ store_country_label }}, and free once your order passes
@@ -244,6 +247,7 @@
                     Flat rate anywhere in {{ store_country_label }}, tracked from our door to yours.
                     {% endif %}
                 </p>
+                {% endif %}
             </div>
 
             <div class="shop-assurance__item">

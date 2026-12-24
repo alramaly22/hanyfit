@@ -381,6 +381,8 @@ STORE_COUNTRIES = {
         # STORE_SAR_EXCHANGE_RATE without touching code when it moves.
         "exchange_rate": Decimal(os.environ.get("STORE_SAR_EXCHANGE_RATE", "0.078")),
         "shipping_fee": Decimal(os.environ.get("STORE_SHIPPING_FEE_SA", "50")),
+        # Bags holding clothing only ship free inside Saudi Arabia.
+        "apparel_shipping_fee": Decimal("0"),
         "free_shipping_threshold": Decimal(
             os.environ.get("STORE_FREE_SHIPPING_THRESHOLD_SA", "0")
         ),

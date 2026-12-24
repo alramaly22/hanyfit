@@ -85,7 +85,7 @@ def free_shipping_threshold_for(country_code):
     return to_money(geo.country_config(country_code)["free_shipping_threshold"])
 
 
-def shipping_for(subtotal, country_code=None):
+def shipping_for(subtotal, country_code=None, kinds=None):
     """Shipping cost for a given subtotal, in the given country."""
     country_code = country_code or settings.STORE_DEFAULT_COUNTRY
     subtotal = to_money(subtotal)
@@ -94,6 +94,12 @@ def shipping_for(subtotal, country_code=None):
     threshold = free_shipping_threshold_for(country_code)
     if threshold > ZERO and subtotal >= threshold:
         return ZERO
+    # A country may price clothing-only bags differently (free in Saudi).
+    # Anything else in the bag (supplements, meals) pays the normal fee.
+    if kinds and set(kinds) == {"apparel"}:
+        fee = geo.country_config(country_code).get("apparel_shipping_fee")
+        if fee is not None:
+            return to_money(fee)
     return shipping_fee_for(country_code)
 
 

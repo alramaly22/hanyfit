@@ -11,14 +11,14 @@ it as the string value. Leave it as "" until then -- the page falls back to
 a WhatsApp contact link automatically, so an international visitor is never
 sent to a dead link while you're still setting these up.
 
-Prices themselves are already wired into the templates (199 / 299 / 399 SAR
+Prices themselves are already wired into the templates (299 / 549 / 799 SAR
 for coaching, 50 SAR flat for every book) -- you only need to paste links
 here, not prices. If a price ever needs to change, tell me and I'll update
 it in the templates directly.
 """
 
 # ---------------------------------------------------------------------------
-# Online coaching -- 199 / 299 / 399 SAR for 1 / 2 / 3 months.
+# Online coaching -- 299 / 549 / 799 SAR for 1 / 2 / 3 months.
 # ---------------------------------------------------------------------------
 COACHING_SAR_LINKS = {
     "month_1": "",   # 1 Month Online Coaching -- 199 SAR
